@@ -1,0 +1,102 @@
+@page
+@model KapwaTuro.Pages.Questions.IndexModel
+@{
+    ViewData["Title"] = string.IsNullOrEmpty(Model.Subject) ? "Questions" : $"{Model.Subject} questions";
+    string Tab(string? f) => (Model.Filter ?? "") == (f ?? "") ? "active" : "";
+}
+
+<div class="container">
+    <div class="kt-page-head d-md-flex justify-content-between align-items-end gap-3">
+        <div>
+            <h1>@(string.IsNullOrEmpty(Model.Subject) ? "Questions" : Model.Subject)</h1>
+            <p>Browse what other students are asking, or post your own question.</p>
+        </div>
+        <a class="btn btn-primary mt-3 mt-md-0" asp-page="/Questions/Ask" asp-route-subject="@Model.Subject"><i class="bi bi-plus-lg"></i> Ask a question</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
+                <nav class="kt-tabs" aria-label="Filter questions">
+                    <a class="@Tab(null)" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject">All</a>
+                    <a class="@Tab("unanswered")" asp-route-filter="unanswered" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject">Unanswered</a>
+                    <a class="@Tab("solved")" asp-route-filter="solved" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject">Solved</a>
+                </nav>
+                <form method="get" class="d-flex gap-2 flex-grow-1" style="max-width: 360px;" role="search">
+                    <input type="hidden" name="subject" value="@Model.Subject" />
+                    <input type="hidden" name="filter" value="@Model.Filter" />
+                    <input class="form-control" type="search" name="search" value="@Model.Search" placeholder="Search questions…" aria-label="Search questions" />
+                    <button class="btn btn-light-soft" type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+                </form>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Search))
+            {
+                <p class="text-muted small">
+                    @Model.MatchCount result@(Model.MatchCount == 1 ? "" : "s") for <b>"@Model.Search"</b>
+                    · <a asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter">Clear search</a>
+                </p>
+            }
+
+            @if (Model.Questions.Count == 0)
+            {
+                <div class="kt-card kt-empty">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <p class="mb-3">No questions found here yet.</p>
+                    <a class="btn btn-primary" asp-page="/Questions/Ask" asp-route-subject="@Model.Subject">Be the first to ask</a>
+                </div>
+            }
+            else
+            {
+                @foreach (var q in Model.Questions)
+                {
+                    <partial name="_QuestionCard" model="q" />
+                }
+
+                @* page numbers (keeps the search, subject and filter) *@
+                @if (Model.TotalPages > 1)
+                {
+                    <nav aria-label="Question pages">
+                        <ul class="pagination kt-pagination justify-content-center mt-3">
+                            <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
+                                <a class="page-link" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter">Previous</a>
+                            </li>
+                            @for (int i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                                    <a class="page-link" asp-route-pageNumber="@i" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter">@i</a>
+                                </li>
+                            }
+                            <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : "")">
+                                <a class="page-link" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter">Next</a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="kt-card">
+                <h2 class="kt-card-title"><i class="bi bi-grid"></i> Subjects</h2>
+                <nav class="kt-subject-list">
+                    <a class="@(string.IsNullOrEmpty(Model.Subject) ? "active" : "")" asp-route-filter="@Model.Filter" asp-route-search="@Model.Search">
+                        All subjects <span>@Model.TotalCount</span>
+                    </a>
+                    @foreach (var subject in Catalog.Subjects)
+                    {
+                        <a class="@(Model.Subject == subject ? "active" : "")" asp-route-subject="@subject" asp-route-filter="@Model.Filter" asp-route-search="@Model.Search">
+                            @subject <span>@Model.SubjectCounts.GetValueOrDefault(subject)</span>
+                        </a>
+                    }
+                </nav>
+            </div>
+            <div class="kt-card">
+                <div class="kt-callout info">
+                    <i class="bi bi-lightbulb"></i> <b>Can't find your answer?</b><br />
+                    A peer tutor can explain it one-on-one. <a asp-page="/Tutoring/Index" asp-route-subject="@Model.Subject">Find a tutor →</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>

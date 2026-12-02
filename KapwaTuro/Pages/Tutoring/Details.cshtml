@@ -1,0 +1,222 @@
+﻿@page "{id:int}"
+@model KapwaTuro.Pages.Tutoring.DetailsModel
+@{
+    var s = Model.Service;
+    ViewData["Title"] = s.Title;
+    var me = Model.CurrentUser;
+    var myRequest = Model.MyRequest;
+}
+
+<div class="container">
+    <nav class="kt-breadcrumb" aria-label="Breadcrumb">
+        <a asp-page="/Tutoring/Index">Tutoring</a> /
+        <a asp-page="/Tutoring/Index" asp-route-subject="@s.Subject">@s.Subject</a>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <article class="kt-card kt-service-hero">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <span class="kt-pill">@s.Subject</span>
+                    <span class="kt-mode"><i class="bi @Ui.ModeIcon(s.Mode)"></i> @s.Mode</span>
+                </div>
+                <h1>@s.Title</h1>
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    @Ui.Avatar(s.Tutor.Name)
+                    <div>
+                        <a class="fw-bold text-dark" asp-page="/Profile" asp-route-name="@s.Tutor.Username">@s.Tutor.Name</a>
+                        <div class="small text-muted">@s.Tutor.School</div>
+                    </div>
+                    @if (s.ReviewCount > 0)
+                    {
+                        <span class="kt-stars ms-auto"><i class="bi bi-star-fill"></i> @s.Rating.ToString("0.0") <span class="text-muted fw-normal">(@s.ReviewCount reviews)</span></span>
+                    }
+                </div>
+
+                <div class="kt-facts">
+                    <div class="kt-fact"><small>Rate</small><b>@Ui.Rate(s.Rate)</b></div>
+                    <div class="kt-fact"><small>Mode</small><b>@s.Mode</b></div>
+                    <div class="kt-fact"><small>Availability</small><b>@s.Availability</b></div>
+                    <div class="kt-fact"><small>Sessions done</small><b>@s.SessionsDone</b></div>
+                </div>
+
+                <h2 class="h5">About this service</h2>
+                <div class="kt-body">@s.Description</div>
+            </article>
+
+            @if (Model.IsOwner)
+            {
+                <div class="kt-card mt-4">
+                    <h2 class="kt-card-title"><i class="bi bi-inbox"></i> Booking requests (@s.Requests.Count)</h2>
+                    @if (s.Requests.Count == 0)
+                    {
+                        <p class="text-muted mb-0">No requests yet. Share your service link with classmates!</p>
+                    }
+                    @foreach (var r in s.Requests.OrderByDescending(r => r.CreatedAt))
+                    {
+                        <div class="kt-request">
+                            <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                                @Ui.Avatar(r.Student.Name, "sm")
+                                <a class="fw-semibold text-dark" asp-page="/Profile" asp-route-name="@r.Student.Username">@r.Student.Name</a>
+                                <span class="text-muted small">· @Ui.TimeAgo(r.CreatedAt)</span>
+                                <span class="kt-status @r.Status ms-auto">@r.Status</span>
+                            </div>
+                            <div class="kt-body small mb-2">@r.Message</div>
+                            <div class="small text-muted"><i class="bi bi-calendar-event"></i> Session: <b>@Ui.SessionTime(r)</b></div>
+                            @if (r.Status == RequestStatus.Pending)
+                            {
+                                <div class="d-flex gap-2 mt-3">
+                                    <form method="post" asp-page-handler="Respond" asp-route-id="@s.Id" asp-route-requestId="@r.Id" asp-route-accept="true">
+                                        <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-check-lg"></i> Accept</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="Respond" asp-route-id="@s.Id" asp-route-requestId="@r.Id" asp-route-accept="false">
+                                        <button class="btn btn-sm btn-outline-secondary" type="submit">Decline</button>
+                                    </form>
+                                </div>
+                            }
+                            <a class="btn btn-sm btn-light-soft mt-2" asp-page="/Messages/Thread" asp-route-name="@r.Student.Username"><i class="bi bi-chat-dots"></i> Message @r.Student.Name.Split(' ')[0]</a>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (Model.MoreFromTutor.Count > 0)
+            {
+                <h2 class="kt-section-title mt-5 mb-3">More from @s.Tutor.Name.Split(' ')[0]</h2>
+                <div class="row g-4">
+                    @foreach (var other in Model.MoreFromTutor)
+                    {
+                        <div class="col-md-6"><partial name="_ServiceCard" model="other" /></div>
+                    }
+                </div>
+            }
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="kt-card kt-book-card">
+                <div class="kt-book-price @(s.Rate == 0 ? "free" : "")">@Ui.Rate(s.Rate)</div>
+                <p class="text-muted small mb-3"><i class="bi bi-clock"></i> @s.Availability</p>
+
+                @if (me is null)
+                {
+                    <p class="small">Log in to send a booking request to @s.Tutor.Name.Split(' ')[0].</p>
+                    <a class="btn btn-primary w-100 mb-2" asp-page="/Account/Login" asp-route-returnUrl="@($"/Tutoring/Details/{s.Id}")">Log in to book</a>
+                    <a class="btn btn-light-soft w-100" asp-page="/Account/Register" asp-route-returnUrl="@($"/Tutoring/Details/{s.Id}")">Create free account</a>
+                }
+                else if (Model.IsOwner)
+                {
+                    <div class="kt-callout info"><i class="bi bi-person-badge"></i> This is your tutoring service. Booking requests show up on this page.</div>
+                }
+                else if (myRequest is not null && myRequest.Status == RequestStatus.Pending)
+                {
+                    <div class="kt-callout">
+                        <i class="bi bi-hourglass-split"></i> <b>Request sent</b> @Ui.TimeAgo(myRequest.CreatedAt).<br />
+                        For <b>@Ui.SessionTime(myRequest)</b>. Waiting for @s.Tutor.Name.Split(' ')[0] to respond.
+                        <a class="d-block mt-1" asp-page="/Calendar">View my calendar →</a>
+                    </div>
+                }
+                else
+                {
+                    @if (myRequest is not null)
+                    {
+                        <div class="kt-callout @(myRequest.Status == RequestStatus.Accepted ? "info" : "") mb-3">
+                            Your last request was <span class="kt-status @myRequest.Status">@myRequest.Status</span>
+                        </div>
+                    }
+                    <form method="post" asp-page-handler="Request" asp-route-id="@s.Id" id="booking-form">
+                        <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-2"></div>
+                        <div class="mb-3">
+                            <label asp-for="Booking.Message" class="form-label small"></label>
+                            <textarea asp-for="Booking.Message" class="form-control" rows="4" placeholder="e.g. I'm having trouble with factoring. Our exam is next week."></textarea>
+                            <span asp-validation-for="Booking.Message" class="field-validation-error"></span>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-baseline">
+                                <label for="duration-slider" class="form-label small mb-1">How long?</label>
+                                <b class="kt-duration-value" id="duration-text">@Ui.Duration(Model.Booking.DurationMinutes)</b>
+                            </div>
+                            @* the slider sends the length in minutes (30 to 360, in 15 minute steps) *@
+                            <input type="range" class="form-range kt-duration-slider" id="duration-slider"
+                                   name="Booking.DurationMinutes"
+                                   min="@SessionHours.MinLength" max="@SessionHours.MaxLength" step="@SessionHours.LengthStep"
+                                   value="@Model.Booking.DurationMinutes" />
+                            <div class="d-flex justify-content-between small text-muted kt-duration-ends">
+                                <span>@Ui.Duration(SessionHours.MinLength)</span>
+                                <span>@Ui.Duration(SessionHours.MaxLength)</span>
+                            </div>
+                            @* quick picks for common lengths *@
+                            <div class="kt-duration-quick">
+                                @foreach (var mins in new[] { 30, 60, 90, 120, 180, 240 })
+                                {
+                                    <button type="button" class="kt-duration-chip" data-minutes="@mins">@Ui.Duration(mins)</button>
+                                }
+                            </div>
+                            <span asp-validation-for="Booking.DurationMinutes" class="field-validation-error"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Pick a date and start time</label>
+                            @* the calendar is drawn by wwwroot/js/booking-calendar.js *@
+                            <div class="kt-picker" id="booking-picker"
+                                 data-busy="@Model.BusyTimesJson"
+                                 data-start-hour="@SessionHours.StartHour"
+                                 data-end-hour="@SessionHours.EndHour"
+                                 data-step="@SessionHours.MinuteStep"
+                                 data-days="@SessionHours.DaysAhead"
+                                 data-rate="@s.Rate.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
+                                <div class="kt-picker-head">
+                                    <button type="button" class="kt-picker-nav" data-prev aria-label="Previous month"><i class="bi bi-chevron-left"></i></button>
+                                    <b data-title></b>
+                                    <button type="button" class="kt-picker-nav" data-next aria-label="Next month"><i class="bi bi-chevron-right"></i></button>
+                                </div>
+                                <div class="kt-picker-grid" data-grid></div>
+
+                                @* start time: type it in the box or drag the slider, they stay in sync *@
+                                <div class="kt-time-pick" data-time-area hidden>
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <label for="start-time" class="small fw-semibold mb-0">Start time</label>
+                                        <input type="time" id="start-time" class="form-control form-control-sm kt-time-input" step="@(SessionHours.MinuteStep * 60)" />
+                                        <span class="small text-muted text-nowrap" data-end-text></span>
+                                    </div>
+                                    <input type="range" class="form-range" id="start-slider" aria-label="Start time slider" />
+                                    <div class="kt-timeline" data-timeline aria-hidden="true"></div>
+                                    <div class="kt-timeline-labels" data-timeline-labels aria-hidden="true"></div>
+                                    <div class="kt-time-status" data-status></div>
+                                </div>
+                                <p class="kt-picker-hint" data-day-hint>Pick a day to choose a time.</p>
+                                <div class="kt-picker-chosen" data-chosen></div>
+                            </div>
+                            <input type="hidden" name="Booking.SessionDate" id="booking-date"
+                                   value="@(Model.Booking.SessionDate?.ToString("yyyy-MM-ddTHH:mm"))" />
+                            <span asp-validation-for="Booking.SessionDate" class="field-validation-error" id="booking-date-error"></span>
+                            <div class="form-text">Grey blocks on the timeline are times the tutor is already booked. Sessions run between 8 AM and 8 PM.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-calendar-plus"></i> Request a session</button>
+                    </form>
+                }
+                @if (me is not null && !Model.IsOwner)
+                {
+                    <a class="btn btn-outline-primary w-100 mt-2" asp-page="/Messages/Thread" asp-route-name="@s.Tutor.Username"><i class="bi bi-chat-dots"></i> Message @s.Tutor.Name.Split(' ')[0]</a>
+                }
+                @if (Model.CanDelete)
+                {
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@s.Id" class="mt-2"
+                          onsubmit="return confirm('Delete this tutoring service and all its booking requests?');">
+                        <button type="submit" class="btn kt-btn-danger w-100">
+                            <i class="bi @(Model.IsOwner ? "bi-trash3" : "bi-shield-x")"></i> @(Model.IsOwner ? "Delete my service" : "Remove service (moderator)")
+                        </button>
+                    </form>
+                }
+                <hr />
+                <ul class="list-unstyled small text-muted mb-0 d-grid gap-1">
+                    <li><i class="bi bi-shield-check text-success"></i> Meet in public places or school-approved platforms</li>
+                    <li><i class="bi bi-chat-heart text-success"></i> Be respectful. Report anything inappropriate.</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/booking-calendar.js" asp-append-version="true"></script>
+}

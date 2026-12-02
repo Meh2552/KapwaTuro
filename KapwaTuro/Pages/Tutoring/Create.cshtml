@@ -1,0 +1,109 @@
+@page
+@model KapwaTuro.Pages.Tutoring.CreateModel
+@{
+    ViewData["Title"] = "Offer tutoring";
+}
+
+<div class="container">
+    <div class="kt-page-head">
+        <h1>Offer a tutoring service</h1>
+        <p>Share what you're good at. Set your own rate, or tutor for free to earn reviews and help your community.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <form method="post" class="kt-card p-4">
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
+
+                <div class="mb-4">
+                    <label asp-for="Input.Title" class="form-label">Service title</label>
+                    <input asp-for="Input.Title" class="form-control form-control-lg" placeholder="e.g. Grade 10 Geometry Made Easy" />
+                    <span asp-validation-for="Input.Title" class="field-validation-error"></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label asp-for="Input.Subject" class="form-label">Subject</label>
+                        <select asp-for="Input.Subject" class="form-select" asp-items="@(new SelectList(Catalog.Subjects))">
+                            <option value="">Choose a subject…</option>
+                        </select>
+                        <span asp-validation-for="Input.Subject" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label">Mode</label>
+                        <div class="d-flex gap-2" role="radiogroup">
+                            @foreach (var m in Catalog.TutoringModes)
+                            {
+                                var id = $"mode-{m}";
+                                <input type="radio" class="btn-check" name="Input.Mode" id="@id" value="@m" checked="@(Model.Input.Mode == m)" />
+                                <label class="btn btn-outline-primary btn-sm flex-fill" for="@id"><i class="bi @Ui.ModeIcon(m)"></i> @m</label>
+                            }
+                        </div>
+                        <span asp-validation-for="Input.Mode" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Input.Description" class="form-label">Description</label>
+                    <textarea asp-for="Input.Description" class="form-control" rows="7"
+                              placeholder="What topics will you cover? Who is this for? How do your sessions work?"></textarea>
+                    <span asp-validation-for="Input.Description" class="field-validation-error"></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label asp-for="Input.Rate" class="form-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">₱</span>
+                            <input asp-for="Input.Rate" class="form-control" type="number" min="0" max="5000" step="10" id="rate-input" />
+                            <span class="input-group-text">/ hr</span>
+                        </div>
+                        <div class="form-check mt-2">
+                            <input asp-for="Input.IsFree" class="form-check-input" id="free-check" />
+                            <label asp-for="Input.IsFree" class="form-check-label" for="free-check"></label>
+                        </div>
+                        <span asp-validation-for="Input.Rate" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Input.Availability" class="form-label">Availability</label>
+                        <input asp-for="Input.Availability" class="form-control" placeholder="e.g. Mon–Wed, 6–8 PM" />
+                        <span asp-validation-for="Input.Availability" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-link kt-link-btn" asp-page="/Tutoring/Index">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-rocket-takeoff"></i> Publish service</button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="kt-card">
+                <h2 class="kt-card-title"><i class="bi bi-stars"></i> Tips for tutors</h2>
+                <ul class="small mb-0 ps-3 d-grid gap-2">
+                    <li><b>Be specific.</b> "Grade 9 Algebra" is easier to find than "Math".</li>
+                    <li><b>Start free or low-cost</b> to get your first reviews.</li>
+                    <li><b>List real time slots</b> so students know when to book.</li>
+                    <li><b>Answer questions in the forum.</b> A high point score builds trust.</li>
+                </ul>
+            </div>
+            <div class="kt-card">
+                <div class="kt-callout"><i class="bi bi-shield-exclamation"></i> <b>Stay safe.</b> Meet in public places or on school-approved platforms. Never share passwords or personal financial details.</div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const free = document.getElementById('free-check');
+            const rate = document.getElementById('rate-input');
+            const sync = () => { rate.disabled = free.checked; };
+            free.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}

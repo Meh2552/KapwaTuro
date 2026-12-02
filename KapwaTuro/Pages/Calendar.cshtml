@@ -1,0 +1,88 @@
+@page
+@model CalendarModel
+@{
+    ViewData["Title"] = "My calendar";
+    var first = Model.FirstOfMonth;
+    var prev = first.AddMonths(-1);
+    var next = first.AddMonths(1);
+    string[] dayNames = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
+}
+
+<div class="container">
+    <div class="kt-page-head d-md-flex justify-content-between align-items-end gap-3">
+        <div>
+            <h1>My calendar</h1>
+            <p>Your tutoring sessions, as a student and as a tutor.</p>
+        </div>
+        <a class="btn btn-primary mt-3 mt-md-0" asp-page="/Tutoring/Index"><i class="bi bi-calendar-plus"></i> Book a session</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="kt-card kt-cal">
+                <div class="kt-cal-head">
+                    <a class="kt-picker-nav" asp-route-year="@prev.Year" asp-route-month="@prev.Month" aria-label="Previous month"><i class="bi bi-chevron-left"></i></a>
+                    <h2 class="h5 mb-0">@first.ToString("MMMM yyyy")</h2>
+                    <a class="kt-picker-nav" asp-route-year="@next.Year" asp-route-month="@next.Month" aria-label="Next month"><i class="bi bi-chevron-right"></i></a>
+                    <a class="btn btn-sm btn-light-soft ms-auto" asp-page="/Calendar">Today</a>
+                </div>
+
+                <div class="kt-cal-grid">
+                    @foreach (var name in dayNames)
+                    {
+                        <div class="kt-cal-dayname">@name</div>
+                    }
+
+                    @for (int i = 0; i < Model.Weeks * 7; i++)
+                    {
+                        var day = Model.GridStart.AddDays(i);
+                        var sessions = Model.SessionsOn(day);
+                        var otherMonth = day.Month != first.Month;
+                        var isToday = day.Date == DateTime.Today;
+
+                        <div class="kt-cal-cell @(otherMonth ? "other" : "") @(isToday ? "today" : "")">
+                            <span class="kt-cal-num">@day.Day</span>
+                            @foreach (var s in sessions)
+                            {
+                                <a class="kt-cal-event @s.Status" asp-page="/Tutoring/Details" asp-route-id="@s.TutorServiceId"
+                                   title="@s.SessionDate.ToString("h:mm tt") – @s.SessionEnd.ToString("h:mm tt") · @s.TutorService.Title · with @Model.OtherPerson(s).Name (@s.Status)">
+                                    <b>@Ui.ShortTime(s.SessionDate)–@Ui.ShortTime(s.SessionEnd)</b>
+                                    <span>@(Model.IAmTutor(s) ? "Teach" : "Learn"): @s.TutorService.Subject</span>
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+
+                <div class="kt-cal-legend">
+                    <span><i class="kt-dot-legend Accepted"></i> Confirmed</span>
+                    <span><i class="kt-dot-legend Pending"></i> Waiting for tutor</span>
+                </div>
+            </div>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="kt-card">
+                <h2 class="kt-card-title"><i class="bi bi-clock-history"></i> Coming up</h2>
+                @if (Model.Upcoming.Count == 0)
+                {
+                    <p class="text-muted small mb-0">No upcoming sessions. <a asp-page="/Tutoring/Index">Find a tutor</a> or <a asp-page="/Tutoring/Create">offer tutoring</a>.</p>
+                }
+                @foreach (var s in Model.Upcoming)
+                {
+                    var other = Model.OtherPerson(s);
+                    <a class="kt-list-item" asp-page="/Tutoring/Details" asp-route-id="@s.TutorServiceId">
+                        <div class="d-flex justify-content-between gap-2">
+                            <b>@Ui.SessionTime(s)</b>
+                            <span class="kt-status @s.Status">@(s.Status == RequestStatus.Accepted ? "Confirmed" : "Pending")</span>
+                        </div>
+                        <div class="small">@s.TutorService.Title</div>
+                        <div class="small text-muted">
+                            @(Model.IAmTutor(s) ? "You're teaching" : "Your tutor is") @other.Name
+                        </div>
+                    </a>
+                }
+            </div>
+        </aside>
+    </div>
+</div>

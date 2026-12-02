@@ -1,0 +1,125 @@
+@page
+@model KapwaTuro.Pages.Moderation.ReportsModel
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="container">
+    <div class="kt-page-head">
+        <h1><i class="bi bi-shield-exclamation"></i> Reports</h1>
+        <p>Questions and messages that students reported. Check each one, then resolve or dismiss it.</p>
+    </div>
+
+    <nav class="kt-tabs mb-3" aria-label="Report status">
+        <a class="@(!Model.ShowingClosed ? "active" : "")" asp-page="/Moderation/Reports">Open (@Model.OpenCount)</a>
+        <a class="@(Model.ShowingClosed ? "active" : "")" asp-page="/Moderation/Reports" asp-route-show="closed">Closed</a>
+    </nav>
+
+    @if (Model.Reports.Count == 0)
+    {
+        <div class="kt-card kt-empty">
+            <i class="bi bi-emoji-smile"></i>
+            <p class="mb-0">@(Model.ShowingClosed ? "No closed reports yet." : "No open reports. Everything looks good!")</p>
+        </div>
+    }
+
+    @foreach (var r in Model.Reports)
+    {
+        <div class="kt-card kt-report">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="kt-pill">@r.ItemType</span>
+                @if (r.ItemDeleted)
+                {
+                    <span class="kt-deleted-tag"><i class="bi bi-trash3"></i> Deleted</span>
+                }
+                <b>@r.Reason</b>
+                <span class="kt-status @(r.Status == ReportStatus.Open ? "Pending" : r.Status == ReportStatus.Resolved ? "Accepted" : "Declined") ms-auto">@r.Status</span>
+            </div>
+            <div class="small text-muted mb-3">
+                Reported by <a asp-page="/Profile" asp-route-name="@r.Reporter.Username">@r.Reporter.Name</a> · @Ui.TimeAgo(r.CreatedAt)
+            </div>
+            @if (!string.IsNullOrEmpty(r.Details))
+            {
+                <div class="kt-callout small mb-3"><i class="bi bi-chat-quote"></i> @r.Details</div>
+            }
+
+            @if (r.Question != null)
+            {
+                var q = r.Question;
+                <div class="kt-report-preview">
+                    <a class="fw-bold" asp-page="/Questions/Details" asp-route-id="@q.Id">@q.Title</a>
+                    <div class="small text-muted mb-1">asked by <a asp-page="/Profile" asp-route-name="@q.Author.Username">@q.Author.Name</a> · @Ui.TimeAgo(q.CreatedAt)</div>
+                    <div class="kt-body small">@(q.Body.Length > 400 ? q.Body.Substring(0, 400) + "…" : q.Body)</div>
+                </div>
+            }
+            else if (r.Message != null)
+            {
+                var m = r.Message;
+                <div class="small mb-2">
+                    From <a asp-page="/Profile" asp-route-name="@m.Sender.Username">@m.Sender.Name</a>
+                    to <a asp-page="/Profile" asp-route-name="@m.Recipient.Username">@m.Recipient.Name</a>
+                </div>
+                <div class="kt-report-history">
+                    @foreach (var h in Model.History[r.Id])
+                    {
+                        <div class="kt-report-msg @(h.Id == m.Id ? "reported" : "")">
+                            <div class="small text-muted">
+                                <b>@(h.SenderId == m.SenderId ? m.Sender.Name : m.Recipient.Name)</b> · @h.SentAt.ToString("MMM d, h:mm tt")
+                                @if (h.Id == m.Id)
+                                {
+                                    <span class="kt-report-flag"><i class="bi bi-flag-fill"></i> reported</span>
+                                }
+                            </div>
+                            <div class="kt-body small">@h.Body</div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                @* the question/message was deleted, so show the copy we saved when it was reported *@
+                <div class="kt-report-preview deleted">
+                    <div class="small text-muted mb-1">
+                        This @r.ItemType.ToLower() was deleted. Saved copy from when it was reported:
+                    </div>
+                    @if (!string.IsNullOrEmpty(r.SavedTitle))
+                    {
+                        <b>@r.SavedTitle</b>
+                    }
+                    <div class="small text-muted mb-1">by @r.SavedAuthor</div>
+                    <div class="kt-body small">@(r.SavedText.Length > 400 ? r.SavedText.Substring(0, 400) + "…" : r.SavedText)</div>
+                </div>
+            }
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                @if (r.Status == ReportStatus.Open)
+                {
+                    <form method="post" asp-page-handler="Resolve" asp-route-id="@r.Id" asp-route-show="@Model.Show">
+                        <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-check-lg"></i> Resolved</button>
+                    </form>
+                    <form method="post" asp-page-handler="Dismiss" asp-route-id="@r.Id" asp-route-show="@Model.Show">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit">Dismiss (nothing wrong)</button>
+                    </form>
+                }
+                else if (!r.ItemDeleted)
+                {
+                    <form method="post" asp-page-handler="Reopen" asp-route-id="@r.Id" asp-route-show="@Model.Show">
+                        <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-arrow-counterclockwise"></i> Reopen</button>
+                    </form>
+                }
+
+                @if (r.Question != null)
+                {
+                    <a class="btn btn-sm btn-light-soft" asp-page="/Questions/Details" asp-route-id="@r.Question.Id"><i class="bi bi-box-arrow-up-right"></i> Open question (to delete it)</a>
+                }
+                @if (r.Message != null)
+                {
+                    <form method="post" asp-page-handler="DeleteMessage" asp-route-id="@r.Id" asp-route-show="@Model.Show"
+                          onsubmit="return confirm('Delete this message? The report will move to the Closed tab.');">
+                        <button class="btn btn-sm kt-btn-danger" type="submit"><i class="bi bi-trash3"></i> Delete message</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>

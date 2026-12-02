@@ -1,0 +1,18 @@
+﻿@model IReadOnlyList<User>
+<div class="kt-card">
+    <h2 class="kt-card-title"><i class="bi bi-trophy"></i> Top helpers</h2>
+    @for (var i = 0; i < Model.Count; i++)
+    {
+        var u = Model[i];
+        var rank = Ui.Rank(u.Points);
+        <div class="kt-leader">
+            <span class="kt-leader-pos @(i < 3 ? "top" : "")">@(i + 1)</span>
+            @Ui.Avatar(u.Name, "sm")
+            <div>
+                <a asp-page="/Profile" asp-route-name="@u.Username">@u.Name</a>
+                <small><span class="kt-rank @rank.Css">@rank.Name</span></small>
+            </div>
+            <span class="pts"><i class="bi bi-star-fill text-warning"></i> @u.Points</span>
+        </div>
+    }
+</div>

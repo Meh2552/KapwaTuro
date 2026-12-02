@@ -1,0 +1,27 @@
+﻿@model Question
+<article class="kt-card kt-question">
+    <div class="kt-question-meta">
+        @Ui.Avatar(Model.Author.Name, "sm")
+        <a class="kt-author" asp-page="/Profile" asp-route-name="@Model.Author.Username">@Model.Author.Name</a>
+        <span class="kt-dot"></span>
+        <span>@Ui.TimeAgo(Model.CreatedAt)</span>
+        <a class="kt-pill ms-auto" asp-page="/Questions/Index" asp-route-subject="@Model.Subject">@Model.Subject</a>
+    </div>
+    <h3 class="kt-question-title">
+        <a class="stretched-link" asp-page="/Questions/Details" asp-route-id="@Model.Id">@Model.Title</a>
+    </h3>
+    <p class="kt-excerpt">@Ui.Excerpt(Model.Body, 160)</p>
+    <div class="kt-question-foot">
+        <span><i class="bi bi-chat"></i> @Model.Answers.Count @(Model.Answers.Count == 1 ? "answer" : "answers")</span>
+        <span><i class="bi bi-eye"></i> @Model.Views</span>
+        @if (Model.IsSolved)
+        {
+            <span class="kt-solved"><i class="bi bi-patch-check-fill"></i> Solved</span>
+        }
+        else if (Model.Answers.Count == 0)
+        {
+            <span class="kt-open"><i class="bi bi-lightning-charge"></i> Needs an answer</span>
+        }
+        <span class="ms-auto small">@Model.GradeLevel</span>
+    </div>
+</article>

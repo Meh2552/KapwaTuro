@@ -1,0 +1,76 @@
+@page
+@model KapwaTuro.Pages.Questions.AskModel
+@{
+    ViewData["Title"] = "Ask a question";
+}
+
+<div class="container">
+    <div class="kt-page-head">
+        <h1>Ask a question</h1>
+        <p>Asking is always free. Be specific and show what you've tried: clear questions get better answers, faster.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <form method="post" class="kt-card p-4">
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
+
+                <div class="mb-4">
+                    <label asp-for="Input.Title" class="form-label">Question title</label>
+                    <input asp-for="Input.Title" class="form-control form-control-lg" placeholder="e.g. How do I find the slope of a line given two points?" />
+                    <span asp-validation-for="Input.Title" class="field-validation-error"></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6">
+                        <label asp-for="Input.Subject" class="form-label">Subject</label>
+                        <select asp-for="Input.Subject" class="form-select" asp-items="@(new SelectList(Catalog.Subjects))">
+                            <option value="">Choose a subject…</option>
+                        </select>
+                        <span asp-validation-for="Input.Subject" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Input.GradeLevel" class="form-label">Grade level</label>
+                        <select asp-for="Input.GradeLevel" class="form-select" asp-items="@(new SelectList(Catalog.GradeLevels))">
+                            <option value="">Choose a level…</option>
+                        </select>
+                        <span asp-validation-for="Input.GradeLevel" class="field-validation-error"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Input.Body" class="form-label">Details</label>
+                    <textarea asp-for="Input.Body" class="form-control" rows="8"
+                              placeholder="Write out the full problem. Include what you already tried and where you got stuck."></textarea>
+                    <span asp-validation-for="Input.Body" class="field-validation-error"></span>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a class="btn btn-link kt-link-btn" asp-page="/Questions/Index">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-send"></i> Post question</button>
+                </div>
+            </form>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="kt-card">
+                <h2 class="kt-card-title"><i class="bi bi-lightbulb"></i> Tips for a great question</h2>
+                <ul class="small mb-0 ps-3 d-grid gap-2">
+                    <li><b>Make the title a question.</b> "How do I…?" works better than "Math help pls".</li>
+                    <li><b>Write out the full problem,</b> including numbers and units.</li>
+                    <li><b>Say what you tried.</b> It helps others see where you got stuck.</li>
+                    <li><b>One question per post</b> so answers stay focused.</li>
+                </ul>
+            </div>
+            <div class="kt-card">
+                <div class="kt-callout">
+                    <i class="bi bi-shield-check"></i> <b>Learn, don't copy.</b> KapwaTuro is for understanding your lessons. Don't post exam questions while you're taking the exam.
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

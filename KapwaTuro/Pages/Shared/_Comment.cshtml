@@ -1,0 +1,59 @@
+﻿@model CommentNode
+@{
+    const int MaxIndent = 4; // deeper replies stop indenting so they stay readable on phones
+    var c = Model.Comment;
+    var ctx = Model.Context;
+    var replies = ctx.RepliesTo(c);
+}
+<div class="kt-comment" id="comment-@c.Id">
+    @if (c.IsDeleted)
+    {
+        <div class="kt-comment-removed">
+            <i class="bi bi-slash-circle"></i> @(c.DeletedByModerator ? "This comment was removed by a moderator." : "This comment was deleted.")
+        </div>
+    }
+    else
+    {
+        <div class="kt-comment-head">
+            @Ui.Avatar(c.Author.Name, "xs")
+            <a class="kt-author" asp-page="/Profile" asp-route-name="@c.Author.Username">@c.Author.Name</a>
+            <span class="kt-dot"></span>
+            <span>@Ui.TimeAgo(c.CreatedAt)</span>
+        </div>
+        <div class="kt-comment-body kt-body">@c.Body</div>
+        <div class="kt-comment-actions">
+            @if (ctx.CanComment)
+            {
+                <details class="kt-reply">
+                    <summary><i class="bi bi-reply"></i> Reply</summary>
+                    <form method="post" asp-page="/Questions/Details" asp-page-handler="Comment"
+                          asp-route-id="@ctx.QuestionId" asp-route-parentId="@c.Id" class="kt-comment-form">
+                        <textarea name="body" rows="2" class="form-control form-control-sm" required minlength="2" maxlength="1000"
+                                  placeholder="Reply to @c.Author.Name…"></textarea>
+                        <button type="submit" class="btn btn-sm btn-primary">Reply</button>
+                    </form>
+                </details>
+            }
+            @if (ctx.CanDelete(c))
+            {
+                <form method="post" asp-page="/Questions/Details" asp-page-handler="DeleteComment"
+                      asp-route-id="@ctx.QuestionId" asp-route-commentId="@c.Id"
+                      onsubmit="return confirm('Delete this comment?');">
+                    <button type="submit" class="kt-link-danger">
+                        <i class="bi bi-trash3"></i> Delete@(c.AuthorId != ctx.CurrentUserId ? " (mod)" : "")
+                    </button>
+                </form>
+            }
+        </div>
+    }
+
+    @if (replies.Count > 0)
+    {
+        <div class="kt-replies @(Model.Depth >= MaxIndent ? "flat" : "")">
+            @foreach (var r in replies)
+            {
+                <partial name="_Comment" model="new CommentNode(r, ctx, Model.Depth + 1)" />
+            }
+        </div>
+    }
+</div>

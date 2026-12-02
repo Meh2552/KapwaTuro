@@ -1,0 +1,80 @@
+﻿@page
+@model KapwaTuro.Pages.Messages.IndexModel
+@{
+    ViewData["Title"] = "Messages";
+}
+
+<div class="container">
+    <div class="kt-page-head d-md-flex justify-content-between align-items-end gap-3">
+        <div>
+            <h1>Messages</h1>
+            <p>Chat privately with tutors, classmates, and fellow students.</p>
+        </div>
+        @* search for someone to message. While typing, wwwroot/js/people-search.js shows suggestions *@
+        <form method="get" asp-page="/Messages/Index" class="kt-people-search mt-3 mt-md-0" role="search" autocomplete="off">
+            <i class="bi bi-search"></i>
+            <input class="form-control" id="people-search" name="search" value="@Model.Search"
+                   placeholder="Search a name or @@username…" aria-label="Search people by name or username"
+                   aria-autocomplete="list" aria-controls="people-suggestions" aria-expanded="false" minlength="2" required />
+            <div class="kt-people-suggestions" id="people-suggestions" role="listbox" hidden></div>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Search))
+    {
+        <div class="kt-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="kt-card-title mb-0"><i class="bi bi-people"></i> Results for "@Model.Search"</h2>
+                <a class="small" asp-page="/Messages/Index">Clear</a>
+            </div>
+            @if (Model.SearchResults.Count == 0)
+            {
+                <p class="text-muted small mb-0">Nobody found. Try a shorter part of their name, or their @@username.</p>
+            }
+            @foreach (var u in Model.SearchResults)
+            {
+                <a class="kt-convo" asp-page="/Messages/Thread" asp-route-name="@u.Username">
+                    @Ui.Avatar(u.Name)
+                    <div class="flex-grow-1 min-w-0">
+                        <strong>@u.Name</strong>
+                        <div class="small text-muted">@@@u.Username@(string.IsNullOrEmpty(u.School) ? "" : " · " + u.School)</div>
+                    </div>
+                    <span class="btn btn-sm btn-light-soft"><i class="bi bi-chat-dots"></i> Message</span>
+                </a>
+            }
+        </div>
+    }
+
+    <div class="kt-card p-0 overflow-hidden">
+        @if (Model.Conversations.Count == 0)
+        {
+            <div class="kt-empty">
+                <i class="bi bi-chat-dots"></i>
+                <p class="mb-3">No messages yet. Search for someone above, or start a conversation from their profile or tutoring page.</p>
+                <a class="btn btn-primary" asp-page="/Tutoring/Index">Find a tutor</a>
+            </div>
+        }
+        @foreach (var c in Model.Conversations)
+        {
+            var fromMe = c.Last.SenderId == Model.CurrentUserId;
+            <a class="kt-convo @(c.Unread > 0 ? "unread" : "")" asp-page="/Messages/Thread" asp-route-name="@c.Other.Username">
+                @Ui.Avatar(c.Other.Name)
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex justify-content-between gap-2">
+                        <strong>@c.Other.Name</strong>
+                        <small class="text-muted text-nowrap">@Ui.TimeAgo(c.Last.SentAt)</small>
+                    </div>
+                    <div class="kt-convo-preview">@(fromMe ? "You: " : "")@Ui.Excerpt(c.Last.Body, 90)</div>
+                </div>
+                @if (c.Unread > 0)
+                {
+                    <span class="kt-badge static">@c.Unread</span>
+                }
+            </a>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/people-search.js" asp-append-version="true"></script>
+}

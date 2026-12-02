@@ -1,0 +1,27 @@
+@model TutorService
+<article class="kt-card kt-service h-100">
+    <div class="kt-service-top">
+        <span class="kt-pill">@Model.Subject</span>
+        <span class="kt-mode"><i class="bi @Ui.ModeIcon(Model.Mode)"></i> @Model.Mode</span>
+    </div>
+    <h3><a class="stretched-link" asp-page="/Tutoring/Details" asp-route-id="@Model.Id">@Model.Title</a></h3>
+    <p class="kt-excerpt">@Ui.Excerpt(Model.Description, 115)</p>
+    <div class="kt-service-tutor">
+        @Ui.Avatar(Model.Tutor.Name)
+        <div>
+            <strong>@Model.Tutor.Name</strong>
+            <small>@(string.IsNullOrEmpty(Model.Tutor.School) ? "KapwaTuro tutor" : Model.Tutor.School)</small>
+        </div>
+    </div>
+    <div class="kt-service-foot">
+        @if (Model.ReviewCount > 0)
+        {
+            <span class="kt-stars"><i class="bi bi-star-fill"></i> @Model.Rating.ToString("0.0") <span class="text-muted fw-normal">(@Model.ReviewCount)</span></span>
+        }
+        else
+        {
+            <span class="kt-pill muted">New tutor</span>
+        }
+        <span class="kt-price @(Model.Rate == 0 ? "free" : "")">@Ui.Rate(Model.Rate)</span>
+    </div>
+</article>

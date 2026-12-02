@@ -1,0 +1,74 @@
+@page
+@model KapwaTuro.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Sign up";
+}
+
+<div class="container">
+    <div class="kt-auth-wrap">
+        <div class="kt-card kt-auth">
+            <div class="kt-auth-side">
+                <div>
+                    <h2>Join the KapwaTuro community</h2>
+                    <p class="mb-0">Joining is free, and so is asking questions.</p>
+                    <ul>
+                        <li><i class="bi bi-chat-square-text-fill"></i> Ask questions in any subject</li>
+                        <li><i class="bi bi-star-fill"></i> Earn points by helping others</li>
+                        <li><i class="bi bi-mortarboard-fill"></i> Book peer tutors or become one</li>
+                        <li><i class="bi bi-trophy-fill"></i> Rise from Baguhan to Dalubhasa</li>
+                    </ul>
+                </div>
+                <small class="opacity-75">Made by students, for students.</small>
+            </div>
+
+            <div class="kt-auth-form">
+                <h1>Create your account</h1>
+                <p class="text-muted mb-4">Already a member? <a asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a></p>
+
+                <form method="post">
+                    <input type="hidden" asp-for="ReturnUrl" />
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors mb-3"></div>
+                    <div class="mb-3">
+                        <label asp-for="Input.Username" class="form-label"></label>
+                        <input asp-for="Input.Username" class="form-control" placeholder="e.g. anacruz" autocomplete="username" autofocus />
+                        <div class="form-text">You'll use this to log in. Letters, numbers, _ and . only (no spaces).</div>
+                        <span asp-validation-for="Input.Username" class="field-validation-error"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Input.Name" class="form-label"></label>
+                        <input asp-for="Input.Name" class="form-control" placeholder="e.g. Ana Cruz" autocomplete="name" />
+                        <div class="form-text">This is the name other students will see.</div>
+                        <span asp-validation-for="Input.Name" class="field-validation-error"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Input.School" class="form-label"></label>
+                        <input asp-for="Input.School" class="form-control" placeholder="e.g. Manila Science High School" />
+                        <span asp-validation-for="Input.School" class="field-validation-error"></span>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label asp-for="Input.Password" class="form-label"></label>
+                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Input.Password" class="field-validation-error"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                            <span asp-validation-for="Input.ConfirmPassword" class="field-validation-error"></span>
+                        </div>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input asp-for="Input.AcceptRules" class="form-check-input" />
+                        <label asp-for="Input.AcceptRules" class="form-check-label small"></label>
+                        <span asp-validation-for="Input.AcceptRules" class="field-validation-error d-block"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">Create account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

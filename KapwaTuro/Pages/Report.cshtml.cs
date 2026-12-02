@@ -1,0 +1,144 @@
+using System.ComponentModel.DataAnnotations;
+using KapwaTuro.Data;
+using KapwaTuro.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace KapwaTuro.Pages;
+
+// Page for reporting a question (/Report?questionId=5) or a message (/Report?messageId=7).
+// You have to be logged in (see Program.cs).
+public class ReportModel : KtPageModel
+{
+    public ReportModel(AppDbContext db) : base(db)
+    {
+    }
+
+    [BindProperty(SupportsGet = true)] public int? QuestionId { get; set; }
+    [BindProperty(SupportsGet = true)] public int? MessageId { get; set; }
+
+    [BindProperty]
+    [Required(ErrorMessage = "Pick a reason.")]
+    public string Reason { get; set; } = "";
+
+    [BindProperty]
+    [StringLength(500, ErrorMessage = "Keep it under 500 characters.")]
+    public string? Details { get; set; }
+
+    // the thing being reported (only one of these is set)
+    public Question? ReportedQuestion { get; private set; }
+    public Message? ReportedMessage { get; private set; }
+
+    public async Task<IActionResult> OnGetAsync()
+    {
+        string? error = await LoadAsync();
+        if (error != null)
+        {
+            Flash(error, true);
+            return GoBack();
+        }
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostAsync()
+    {
+        string? error = await LoadAsync();
+        if (error != null)
+        {
+            Flash(error, true);
+            return GoBack();
+        }
+
+        if (!Catalog.ReportReasons.Contains(Reason))
+            ModelState.AddModelError(nameof(Reason), "Pick a reason.");
+        if (!ModelState.IsValid)
+            return Page();
+
+        var report = new Report
+        {
+            ReporterId = CurrentUserId!.Value,
+            QuestionId = ReportedQuestion?.Id,
+            MessageId = ReportedMessage?.Id,
+            Reason = Reason,
+            Details = Details?.Trim() ?? ""
+        };
+
+        // save a copy of the content in case it gets deleted later
+        if (ReportedQuestion != null)
+        {
+            report.ItemType = "Question";
+            report.SavedTitle = ReportedQuestion.Title;
+            report.SavedText = Cut(ReportedQuestion.Body, 2000);
+            report.SavedAuthor = ReportedQuestion.Author.Name;
+        }
+        else if (ReportedMessage != null)
+        {
+            report.ItemType = "Message";
+            report.SavedText = ReportedMessage.Body;
+            report.SavedAuthor = ReportedMessage.Sender.Name;
+        }
+
+        Db.Reports.Add(report);
+        await Db.SaveChangesAsync();
+
+        Flash("Thanks for reporting. A moderator will look at it soon.");
+        return GoBack();
+    }
+
+    // Finds the question or message. Returns an error message if it can't be reported.
+    private async Task<string?> LoadAsync()
+    {
+        int me = CurrentUserId!.Value;
+
+        if (QuestionId != null)
+        {
+            ReportedQuestion = await Db.Questions.AsNoTracking()
+                .Include(q => q.Author)
+                .FirstOrDefaultAsync(q => q.Id == QuestionId);
+            if (ReportedQuestion == null)
+                return "That question doesn't exist anymore.";
+            if (ReportedQuestion.AuthorId == me)
+                return "You can't report your own question.";
+        }
+        else if (MessageId != null)
+        {
+            ReportedMessage = await Db.Messages.AsNoTracking()
+                .Include(m => m.Sender)
+                .FirstOrDefaultAsync(m => m.Id == MessageId);
+            // you can only report messages that were sent to you
+            if (ReportedMessage == null || ReportedMessage.RecipientId != me)
+                return "You can only report messages that were sent to you.";
+        }
+        else
+        {
+            return "Nothing to report.";
+        }
+
+        // don't let the same person report the same thing twice
+        bool alreadyReported = await Db.Reports.AnyAsync(r =>
+            r.ReporterId == me &&
+            r.Status == ReportStatus.Open &&
+            r.QuestionId == QuestionId &&
+            r.MessageId == MessageId);
+        if (alreadyReported)
+            return "You already reported this. A moderator will look at it soon.";
+
+        return null;
+    }
+
+    private static string Cut(string text, int max)
+    {
+        if (text.Length <= max)
+            return text;
+        return text.Substring(0, max);
+    }
+
+    private IActionResult GoBack()
+    {
+        if (ReportedQuestion != null)
+            return RedirectToPage("/Questions/Details", new { id = ReportedQuestion.Id });
+        if (ReportedMessage != null)
+            return RedirectToPage("/Messages/Thread", new { name = ReportedMessage.Sender.Username });
+        return RedirectToPage("/Index");
+    }
+}

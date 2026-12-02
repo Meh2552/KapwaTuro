@@ -1,0 +1,76 @@
+@page
+@model ReportModel
+@{
+    ViewData["Title"] = "Report";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="kt-page-head">
+                <h1><i class="bi bi-flag"></i> Report @(Model.ReportedQuestion != null ? "question" : "message")</h1>
+                <p>Reports are private. Only moderators can see who sent them.</p>
+            </div>
+
+            <div class="kt-card">
+                <h2 class="kt-card-title">What you're reporting</h2>
+                @if (Model.ReportedQuestion != null)
+                {
+                    var q = Model.ReportedQuestion;
+                    <div class="kt-report-preview">
+                        <b>@q.Title</b>
+                        <div class="small text-muted mb-1">asked by @q.Author.Name · @Ui.TimeAgo(q.CreatedAt)</div>
+                        <div class="kt-body small">@(q.Body.Length > 300 ? q.Body.Substring(0, 300) + "…" : q.Body)</div>
+                    </div>
+                }
+                else if (Model.ReportedMessage != null)
+                {
+                    var m = Model.ReportedMessage;
+                    <div class="kt-report-preview">
+                        <div class="small text-muted mb-1">Message from <b>@m.Sender.Name</b> · @m.SentAt.ToString("MMM d, h:mm tt")</div>
+                        <div class="kt-body small">@m.Body</div>
+                    </div>
+                    <p class="small text-muted mt-2 mb-0"><i class="bi bi-info-circle"></i> The moderator will also see your recent messages with @m.Sender.Name.Split(' ')[0] so they understand what happened.</p>
+                }
+            </div>
+
+            <div class="kt-card">
+                <form method="post">
+                    <input type="hidden" asp-for="QuestionId" />
+                    <input type="hidden" asp-for="MessageId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Why are you reporting this?</label>
+                        @for (int i = 0; i < Catalog.ReportReasons.Length; i++)
+                        {
+                            var reason = Catalog.ReportReasons[i];
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="Reason" id="reason-@i" value="@reason" @(Model.Reason == reason ? "checked" : "") />
+                                <label class="form-check-label" for="reason-@i">@reason</label>
+                            </div>
+                        }
+                        <span asp-validation-for="Reason" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Details" class="form-label">More details (optional)</label>
+                        <textarea asp-for="Details" class="form-control" rows="3" placeholder="Tell the moderators anything that helps them understand."></textarea>
+                        <span asp-validation-for="Details" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn kt-btn-danger"><i class="bi bi-flag-fill"></i> Send report</button>
+                        @if (Model.ReportedQuestion != null)
+                        {
+                            <a class="btn btn-light-soft" asp-page="/Questions/Details" asp-route-id="@Model.ReportedQuestion.Id">Cancel</a>
+                        }
+                        else if (Model.ReportedMessage != null)
+                        {
+                            <a class="btn btn-light-soft" asp-page="/Messages/Thread" asp-route-name="@Model.ReportedMessage.Sender.Username">Cancel</a>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

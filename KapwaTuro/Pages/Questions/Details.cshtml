@@ -1,0 +1,193 @@
+﻿@page "{id:int}"
+@model KapwaTuro.Pages.Questions.DetailsModel
+@{
+    var q = Model.Question;
+    ViewData["Title"] = q.Title;
+    var meId = Model.CurrentUserId;
+}
+
+<div class="container">
+    <nav class="kt-breadcrumb" aria-label="Breadcrumb">
+        <a asp-page="/Questions/Index">Questions</a> /
+        <a asp-page="/Questions/Index" asp-route-subject="@q.Subject">@q.Subject</a>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <article class="kt-card kt-question-full">
+                <div class="kt-question-meta">
+                    @Ui.Avatar(q.Author.Name)
+                    <div>
+                        <a class="kt-author d-block" asp-page="/Profile" asp-route-name="@q.Author.Username">@q.Author.Name</a>
+                        <span>@Ui.TimeAgo(q.CreatedAt) · @q.GradeLevel</span>
+                    </div>
+                    @if (Model.IsModerator)
+                    {
+                        <form method="post" asp-page-handler="DeleteQuestion" asp-route-id="@q.Id" class="ms-auto"
+                              onsubmit="return confirm('Delete this question, all its answers and comments? This cannot be undone.');">
+                            <button type="submit" class="btn btn-sm kt-btn-danger"><i class="bi bi-shield-x"></i> Delete question</button>
+                        </form>
+                    }
+                </div>
+                <h1>@q.Title</h1>
+                <div class="kt-body">@q.Body</div>
+                <div class="kt-question-foot mt-4 pt-3 border-top">
+                    <a class="kt-pill" asp-page="/Questions/Index" asp-route-subject="@q.Subject">@q.Subject</a>
+                    <span><i class="bi bi-eye"></i> @q.Views views</span>
+                    <span><i class="bi bi-chat"></i> @q.Answers.Count @(q.Answers.Count == 1 ? "answer" : "answers")</span>
+                    @if (q.IsSolved)
+                    {
+                        <span class="kt-solved ms-auto"><i class="bi bi-patch-check-fill"></i> Solved</span>
+                    }
+                    @if (meId != null && meId != q.AuthorId)
+                    {
+                        <a class="kt-report-link @(q.IsSolved ? "" : "ms-auto")" asp-page="/Report" asp-route-questionId="@q.Id" title="Report this question">
+                            <i class="bi bi-flag"></i> Report
+                        </a>
+                    }
+                </div>
+                <partial name="_CommentSection" model="new CommentSection(Model.Comments, null)" />
+            </article>
+
+            <div class="kt-section-head mt-4 mb-3">
+                <h2 class="kt-section-title">@q.Answers.Count @(q.Answers.Count == 1 ? "Answer" : "Answers")</h2>
+            </div>
+
+            @if (q.Answers.Count == 0)
+            {
+                <div class="kt-card kt-empty">
+                    <i class="bi bi-hourglass-split"></i>
+                    <p class="mb-0">No answers yet. Know the answer? Help @q.Author.Name.Split(' ')[0] out and earn points!</p>
+                </div>
+            }
+
+            @foreach (var a in Model.SortedAnswers)
+            {
+                var isMine = meId != null && a.AuthorId == meId;
+                var voted = meId != null && a.Votes.Any(v => v.UserId == meId);
+                <article class="kt-card kt-answer @(a.IsBest ? "best" : "")" id="answer-@a.Id">
+                    @if (a.IsBest)
+                    {
+                        <div class="kt-best-badge"><i class="bi bi-award-fill"></i> Best answer</div>
+                    }
+                    <div class="d-flex gap-3">
+                        <form method="post" asp-page-handler="Vote" asp-route-id="@q.Id" asp-route-answerId="@a.Id" class="kt-vote">
+                            <button type="submit" class="@(voted ? "voted" : "")" disabled="@(isMine || voted)"
+                                    title="@(isMine ? "This is your answer" : voted ? "You found this helpful" : "Mark as helpful")"
+                                    aria-label="Mark as helpful">
+                                <i class="bi @(voted ? "bi-hand-thumbs-up-fill" : "bi-hand-thumbs-up")"></i>
+                            </button>
+                            <span>@a.Votes.Count</span>
+                            <small>helpful</small>
+                        </form>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="kt-question-meta">
+                                @Ui.Avatar(a.Author.Name, "sm")
+                                <a class="kt-author" asp-page="/Profile" asp-route-name="@a.Author.Username">@a.Author.Name</a>
+                                <span class="kt-dot"></span>
+                                <span>@Ui.TimeAgo(a.CreatedAt)</span>
+                                @if (Model.IsModerator)
+                                {
+                                    <form method="post" asp-page-handler="DeleteAnswer" asp-route-id="@q.Id" asp-route-answerId="@a.Id" class="ms-auto"
+                                          onsubmit="return confirm('Delete this answer and its comments? The points it earned will be taken back.');">
+                                        <button type="submit" class="kt-link-danger"><i class="bi bi-shield-x"></i> Delete</button>
+                                    </form>
+                                }
+                            </div>
+                            <div class="kt-body">@a.Body</div>
+                            @if (Model.IsAsker && !q.IsSolved)
+                            {
+                                <form method="post" asp-page-handler="Best" asp-route-id="@q.Id" asp-route-answerId="@a.Id" class="mt-3">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-award"></i> Mark as best answer (+@PointRules.BestAnswerReward pts to @a.Author.Name.Split(' ')[0])
+                                    </button>
+                                </form>
+                            }
+                            <partial name="_CommentSection" model="new CommentSection(Model.Comments, a.Id)" />
+                        </div>
+                    </div>
+                </article>
+            }
+
+            <div class="kt-card mt-4" id="answer-form">
+                <h2 class="kt-card-title"><i class="bi bi-pencil"></i> Your answer</h2>
+                @if (meId is null)
+                {
+                    <div class="kt-callout info d-sm-flex align-items-center justify-content-between gap-3">
+                        <span><i class="bi bi-person-plus"></i> Log in or create a free account to answer, comment, and earn points.</span>
+                        <span class="d-flex gap-2 mt-2 mt-sm-0 flex-shrink-0">
+                            <a class="btn btn-sm btn-outline-primary" asp-page="/Account/Login" asp-route-returnUrl="@($"/Questions/Details/{q.Id}")">Log in</a>
+                            <a class="btn btn-sm btn-primary" asp-page="/Account/Register" asp-route-returnUrl="@($"/Questions/Details/{q.Id}")">Sign up</a>
+                        </span>
+                    </div>
+                }
+                else if (Model.IsAsker)
+                {
+                    <div class="kt-callout"><i class="bi bi-info-circle"></i> This is your question. When you get a helpful answer, mark it as the best answer to reward the student.</div>
+                }
+                else if (Model.HasAnswered)
+                {
+                    <div class="kt-callout info"><i class="bi bi-check2-circle"></i> You've already answered this question. Salamat sa pagtulong!</div>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="Answer" asp-route-id="@q.Id">
+                        <textarea asp-for="NewAnswer" class="form-control" rows="6"
+                                  placeholder="Explain step by step. Show your solution, not just the final answer."></textarea>
+                        <span asp-validation-for="NewAnswer" class="field-validation-error d-block mt-1"></span>
+                        <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+                            <small class="text-muted"><i class="bi bi-star-fill text-warning"></i> +@PointRules.AnswerReward pts for answering, +@PointRules.BestAnswerReward more if it's chosen as best</small>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Post answer</button>
+                        </div>
+                    </form>
+                }
+            </div>
+        </div>
+
+        <aside class="col-lg-4">
+            @{ var rank = Ui.Rank(q.Author.Points); }
+            <div class="kt-card">
+                <h2 class="kt-card-title"><i class="bi bi-person"></i> Asked by</h2>
+                <div class="d-flex align-items-center gap-3">
+                    @Ui.Avatar(q.Author.Name, "lg")
+                    <div>
+                        <a class="fw-bold text-dark" asp-page="/Profile" asp-route-name="@q.Author.Username">@q.Author.Name</a>
+                        <div class="small text-muted">@q.Author.School</div>
+                        <span class="kt-rank @rank.Css">@rank.Name</span>
+                    </div>
+                </div>
+                @if (meId != null && meId != q.AuthorId)
+                {
+                    <a class="btn btn-light-soft btn-sm w-100 mt-3" asp-page="/Messages/Thread" asp-route-name="@q.Author.Username"><i class="bi bi-chat-dots"></i> Message @q.Author.Name.Split(' ')[0]</a>
+                }
+            </div>
+
+            @if (Model.Related.Count > 0)
+            {
+                <div class="kt-card">
+                    <h2 class="kt-card-title"><i class="bi bi-collection"></i> More in @q.Subject</h2>
+                    <div class="kt-related">
+                        @foreach (var r in Model.Related)
+                        {
+                            <a asp-page="/Questions/Details" asp-route-id="@r.Id">
+                                @r.Title
+                                <small>@r.Answers.Count @(r.Answers.Count == 1 ? "answer" : "answers") · @Ui.TimeAgo(r.CreatedAt)</small>
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="kt-card">
+                <div class="kt-callout info">
+                    <i class="bi bi-mortarboard"></i> <b>Need more help with @q.Subject?</b><br />
+                    <a asp-page="/Tutoring/Index" asp-route-subject="@q.Subject">Browse peer tutors →</a>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

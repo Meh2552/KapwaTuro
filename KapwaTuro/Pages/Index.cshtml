@@ -1,0 +1,173 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Learn together";
+}
+
+<section class="kt-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="kt-hero-badge"><i class="bi bi-people-fill"></i> Students helping students</span>
+                <h1>Stuck on homework?<br /><span>Ask a kapwa.</span></h1>
+                <p class="lead my-4">Post a question and get answers from students who've been there. Or book a peer tutor for one-on-one help in any subject.</p>
+                <form class="kt-hero-search" asp-page="/Questions/Index" method="get" role="search">
+                    <input type="search" name="search" placeholder="e.g. quadratic formula, mitosis, Python loops…" aria-label="Search questions" />
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+                </form>
+                <div class="kt-hero-cta mt-3">
+                    <a class="btn btn-accent btn-lg" asp-page="/Questions/Ask"><i class="bi bi-question-circle"></i> Ask a question</a>
+                    <a class="btn btn-outline-light btn-lg" asp-page="/Tutoring/Index"><i class="bi bi-mortarboard"></i> Find a tutor</a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="kt-hero-art">
+                    <div class="kt-float-card one">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            @Ui.Avatar("Juan Dela Cruz", "sm") <strong>Juan</strong> <span class="kt-pill ms-auto">Math</span>
+                        </div>
+                        How do I solve 2x² + 3x − 2 = 0? 😭
+                    </div>
+                    <div class="kt-float-card two">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            @Ui.Avatar("Maria Santos", "sm") <strong>Maria</strong>
+                            <span class="kt-solved ms-auto"><i class="bi bi-patch-check-fill"></i> Best</span>
+                        </div>
+                        Find a, b, c first, then compute b² − 4ac = 25. So x = ½ or x = −2!
+                    </div>
+                    <div class="kt-float-card three">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-star-fill text-warning fs-5"></i>
+                            <div><strong>+@PointRules.BestAnswerReward points</strong><div class="small text-muted">best answer by Maria</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div class="kt-card kt-stats p-0">
+        <div class="row g-0 text-center">
+            <div class="col-6 col-md-3 kt-stat"><b>@Model.Stats.Questions</b><span>Questions asked</span></div>
+            <div class="col-6 col-md-3 kt-stat"><b>@Model.Stats.Answers</b><span>Answers shared</span></div>
+            <div class="col-6 col-md-3 kt-stat"><b>@Model.Stats.Services</b><span>Tutoring services</span></div>
+            <div class="col-6 col-md-3 kt-stat"><b>@Model.Stats.Members</b><span>Student members</span></div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-4">
+        <div class="col-lg-8" id="latest">
+            <div class="kt-section-head">
+                <div>
+                    <h2 class="kt-section-title">Latest questions</h2>
+                    <p>Help a fellow student and earn points.</p>
+                </div>
+                <a class="btn btn-light-soft btn-sm" asp-page="/Questions/Index">View all <i class="bi bi-arrow-right"></i></a>
+            </div>
+            @foreach (var q in Model.RecentQuestions)
+            {
+                <partial name="_QuestionCard" model="q" />
+            }
+
+            @* page numbers *@
+            @if (Model.TotalPages > 1)
+            {
+                <nav aria-label="Question pages">
+                    <ul class="pagination kt-pagination justify-content-center mt-3">
+                        <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
+                            <a class="page-link" asp-page="/Index" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-fragment="latest">Previous</a>
+                        </li>
+                        @for (int i = 1; i <= Model.TotalPages; i++)
+                        {
+                            <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                                <a class="page-link" asp-page="/Index" asp-route-pageNumber="@i" asp-fragment="latest">@i</a>
+                            </li>
+                        }
+                        <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : "")">
+                            <a class="page-link" asp-page="/Index" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-fragment="latest">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+
+        <aside class="col-lg-4">
+            <partial name="_Leaderboard" model="Model.Leaders" />
+
+            <div class="kt-card">
+                <h2 class="kt-card-title"><i class="bi bi-grid"></i> Browse by subject</h2>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var subject in Catalog.Subjects)
+                    {
+                        <a class="kt-pill" asp-page="/Questions/Index" asp-route-subject="@subject">
+                            @subject <span class="opacity-75">@Model.SubjectCounts.GetValueOrDefault(subject)</span>
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <div class="kt-card">
+                <h2 class="kt-card-title"><i class="bi bi-star"></i> How points work</h2>
+                <ul class="list-unstyled small mb-0 d-grid gap-2">
+                    <li><i class="bi bi-question-circle text-warning"></i> Asking questions is <b>always free</b></li>
+                    <li><i class="bi bi-chat-dots text-primary"></i> Each answer earns <b>+@PointRules.AnswerReward</b></li>
+                    <li><i class="bi bi-hand-thumbs-up text-primary"></i> Each "helpful" vote earns <b>+@PointRules.HelpfulVoteReward</b></li>
+                    <li><i class="bi bi-award text-success"></i> A best answer earns <b>+@PointRules.BestAnswerReward</b></li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+
+    <section class="mt-5">
+        <div class="kt-section-head">
+            <div>
+                <h2 class="kt-section-title">Top-rated peer tutors</h2>
+                <p>Book one-on-one sessions with students who do well in the subject.</p>
+            </div>
+            <a class="btn btn-light-soft btn-sm" asp-page="/Tutoring/Index">Browse tutoring <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-4">
+            @foreach (var s in Model.FeaturedServices)
+            {
+                <div class="col-md-6 col-lg-4"><partial name="_ServiceCard" model="s" /></div>
+            }
+        </div>
+    </section>
+
+    <section class="mt-5">
+        <h2 class="kt-section-title text-center mb-4">How KapwaTuro works</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="kt-card kt-step">
+                    <div class="kt-step-icon"><i class="bi bi-pencil-square"></i></div>
+                    <h3>1. Ask anything</h3>
+                    <p>Post your homework question, pick a subject, and offer points as a reward.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kt-card kt-step">
+                    <div class="kt-step-icon"><i class="bi bi-people"></i></div>
+                    <h3>2. Get help from peers</h3>
+                    <p>Students answer with step-by-step explanations. Mark the best one to reward them.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="kt-card kt-step">
+                    <div class="kt-step-icon"><i class="bi bi-easel2"></i></div>
+                    <h3>3. Learn or teach</h3>
+                    <p>Need more help? Book a peer tutor. Good at a subject? Offer your own tutoring service.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="kt-cta-band d-md-flex align-items-center justify-content-between gap-4">
+            <div>
+                <h2 class="h3 mb-1">Good at a subject? Share it.</h2>
+                <p class="mb-md-0">Create a tutoring service in minutes. Set your own rate or tutor for free.</p>
+            </div>
+            <a class="btn btn-accent btn-lg flex-shrink-0" asp-page="/Tutoring/Create"><i class="bi bi-easel"></i> Offer tutoring</a>
+        </div>
+    </section>
+</div>

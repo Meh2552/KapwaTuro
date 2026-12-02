@@ -1,0 +1,31 @@
+@model CommentSection
+@{
+    var ctx = Model.Context;
+    var roots = ctx.Roots(Model.AnswerId);
+    var count = ctx.CountFor(Model.AnswerId);
+    var formId = $"comment-form-{Model.AnswerId?.ToString() ?? "q"}";
+    if (roots.Count == 0 && !ctx.CanComment) return; // nothing to show
+}
+<div class="kt-comments">
+    @if (roots.Count > 0)
+    {
+        <div class="kt-comments-label"><i class="bi bi-chat-left-text"></i> @count @(count == 1 ? "comment" : "comments")</div>
+        @foreach (var c in roots)
+        {
+            <partial name="_Comment" model="new CommentNode(c, ctx, 0)" />
+        }
+    }
+
+    @if (ctx.CanComment)
+    {
+        <details class="kt-reply kt-add-comment" id="@formId">
+            <summary><i class="bi bi-plus-circle"></i> Add a comment</summary>
+            <form method="post" asp-page="/Questions/Details" asp-page-handler="Comment"
+                  asp-route-id="@ctx.QuestionId" asp-route-answerId="@Model.AnswerId" class="kt-comment-form">
+                <textarea name="body" rows="2" class="form-control form-control-sm" required minlength="2" maxlength="1000"
+                          placeholder="@(Model.AnswerId is null ? "Ask for clarification or add details…" : "Comment on this answer…")"></textarea>
+                <button type="submit" class="btn btn-sm btn-primary">Comment</button>
+            </form>
+        </details>
+    }
+</div>

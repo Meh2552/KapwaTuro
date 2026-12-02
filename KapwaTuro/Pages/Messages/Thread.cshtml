@@ -1,0 +1,90 @@
+﻿@page "{name?}"
+@model KapwaTuro.Pages.Messages.ThreadModel
+@{
+    var other = Model.Other;
+    ViewData["Title"] = $"Chat with {other.Name}";
+    DateTime? lastDay = null;
+}
+
+<div class="container">
+    <nav class="kt-breadcrumb" aria-label="Breadcrumb">
+        <a asp-page="/Messages/Index">Messages</a> / @other.Name
+    </nav>
+
+    <div class="kt-card kt-chat p-0">
+        <div class="kt-chat-head">
+            <a asp-page="/Messages/Index" class="kt-icon-btn d-md-none" aria-label="Back to messages"><i class="bi bi-arrow-left"></i></a>
+            @Ui.Avatar(other.Name)
+            <div class="flex-grow-1">
+                <a class="fw-bold text-dark" asp-page="/Profile" asp-route-name="@other.Username">@other.Name</a>
+                <div class="small text-muted">@(string.IsNullOrEmpty(other.School) ? "KapwaTuro member" : other.School)</div>
+            </div>
+            <a class="btn btn-light-soft btn-sm" asp-page="/Profile" asp-route-name="@other.Username">View profile</a>
+        </div>
+
+        <div class="kt-chat-body" id="chat-body">
+            @if (Model.Messages.Count == 0)
+            {
+                <div class="kt-empty">
+                    <i class="bi bi-chat-heart"></i>
+                    Say hi to @other.Name.Split(' ')[0]! Be kind and respectful.
+                </div>
+            }
+            @foreach (var m in Model.Messages)
+            {
+                var mine = m.SenderId == Model.CurrentUserId;
+                if (lastDay != m.SentAt.Date)
+                {
+                    lastDay = m.SentAt.Date;
+                    <div class="kt-chat-day">@(m.SentAt.Date == DateTime.Today ? "Today" : m.SentAt.Date == DateTime.Today.AddDays(-1) ? "Yesterday" : m.SentAt.ToString("MMM d, yyyy"))</div>
+                }
+                <div class="kt-bubble-row @(mine ? "mine" : "")">
+                    <div class="kt-bubble">
+                        <div class="kt-body">@m.Body</div>
+                        <div class="kt-bubble-meta">
+                            @m.SentAt.ToString("h:mm tt")
+                            @if (mine)
+                            {
+                                <i class="bi @(m.ReadAt is null ? "bi-check2" : "bi-check2-all")" title="@(m.ReadAt is null ? "Sent" : "Seen")"></i>
+                            }
+                            else
+                            {
+                                <a class="kt-bubble-report" asp-page="/Report" asp-route-messageId="@m.Id" title="Report this message" aria-label="Report this message"><i class="bi bi-flag"></i></a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+            <div id="latest"></div>
+        </div>
+
+        <form method="post" asp-route-name="@other.Username" class="kt-chat-form">
+            <textarea asp-for="NewMessage" class="form-control" rows="1" placeholder="Write a message…" id="chat-input" aria-label="Message"></textarea>
+            <button type="submit" class="btn btn-primary" aria-label="Send"><i class="bi bi-send-fill"></i></button>
+        </form>
+        <span asp-validation-for="NewMessage" class="field-validation-error px-3 pb-2 d-block"></span>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const body = document.getElementById('chat-body');
+            body.scrollTop = body.scrollHeight;
+
+            // Enter sends, Shift+Enter adds a new line.
+            const input = document.getElementById('chat-input');
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (input.value.trim()) input.form.submit();
+                }
+            });
+            input.addEventListener('input', function () {
+                input.style.height = 'auto';
+                input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+            });
+            input.focus();
+        })();
+    </script>
+}

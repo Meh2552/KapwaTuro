@@ -1,0 +1,200 @@
+﻿<!DOCTYPE html>
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject KapwaTuro.Data.AppDbContext Db
+@{
+    var myIdText = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    KapwaTuro.Models.User? me = null;
+    if (myIdText != null)
+    {
+        int myId = int.Parse(myIdText);
+        me = await Db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == myId);
+    }
+    var unread = me is null ? 0 : await Db.Messages.CountAsync(m => m.RecipientId == me.Id && m.ReadAt == null);
+    var isMod = User.IsInRole(Roles.Moderator);
+    var isAdmin = User.IsInRole(Roles.Admin);
+    // moderators and admins see how many reports are waiting
+    var openReports = (isMod || isAdmin) ? await Db.Reports.CountAsync(r => r.Status == ReportStatus.Open) : 0;
+    var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string Active(string prefix) => page.StartsWith(prefix) ? "active" : "";
+}
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · KapwaTuro</title>
+    <meta name="description" content="KapwaTuro — a student community for asking questions, sharing answers, and finding peer tutors." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/KapwaTuro.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg kt-nav sticky-top">
+        <div class="container">
+            <a class="navbar-brand kt-brand" asp-page="/Index">
+                <span class="kt-logo">K</span>
+                <span>Kapwa<b>Turo</b></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#ktNav"
+                    aria-controls="ktNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="ktNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link @Active("/Questions")" asp-page="/Questions/Index"><i class="bi bi-chat-square-text"></i> Questions</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @Active("/Tutoring")" asp-page="/Tutoring/Index"><i class="bi bi-mortarboard"></i> Tutoring</a>
+                    </li>
+                </ul>
+
+                <form class="kt-nav-search" asp-page="/Questions/Index" method="get" role="search">
+                    <i class="bi bi-search"></i>
+                    <input type="search" name="search" placeholder="Search questions…" aria-label="Search questions" />
+                </form>
+
+                @if (me is not null)
+                {
+                    <a class="btn btn-primary kt-btn-ask" asp-page="/Questions/Ask"><i class="bi bi-plus-lg"></i> Ask</a>
+                    @if (isMod || isAdmin)
+                    {
+                        <a class="kt-icon-btn @Active("/Moderation")" asp-page="/Moderation/Reports" title="Reports" aria-label="Reports@(openReports > 0 ? $", {openReports} open" : "")">
+                            <i class="bi bi-flag"></i>
+                            @if (openReports > 0)
+                            {
+                                <span class="kt-badge">@(openReports > 9 ? "9+" : openReports.ToString())</span>
+                            }
+                        </a>
+                    }
+                    <a class="kt-icon-btn @Active("/Calendar")" asp-page="/Calendar" title="My calendar" aria-label="My calendar">
+                        <i class="bi bi-calendar3"></i>
+                    </a>
+                    <a class="kt-icon-btn @Active("/Messages")" asp-page="/Messages/Index" title="Messages" aria-label="Messages@(unread > 0 ? $", {unread} unread" : "")">
+                        <i class="bi bi-chat-dots"></i>
+                        @if (unread > 0)
+                        {
+                            <span class="kt-badge">@(unread > 9 ? "9+" : unread.ToString())</span>
+                        }
+                    </a>
+                    <div class="dropdown">
+                        <button class="kt-user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            @Ui.Avatar(me.Name, "sm")
+                            <span class="kt-user-points"><i class="bi bi-star-fill"></i> @me.Points</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end kt-dropdown">
+                            <li class="px-3 py-2">
+                                <div class="fw-bold">@me.Name</div>
+                                <div class="small text-muted">@me.Points points · @Ui.Rank(me.Points).Name</div>
+                                @if (isAdmin)
+                                {
+                                    <span class="kt-mod-badge mt-1"><i class="bi bi-shield-fill-check"></i> Admin</span>
+                                }
+                                else if (isMod)
+                                {
+                                    <span class="kt-mod-badge mt-1"><i class="bi bi-shield-check"></i> Moderator</span>
+                                }
+                            </li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" asp-page="/Profile"><i class="bi bi-person"></i> My profile</a></li>
+                            <li>
+                                <a class="dropdown-item" asp-page="/Messages/Index">
+                                    <i class="bi bi-chat-dots"></i> Messages
+                                    @if (unread > 0)
+                                    {
+                                        <span class="badge rounded-pill text-bg-danger ms-1">@unread</span>
+                                    }
+                                </a>
+                            </li>
+                            <li><a class="dropdown-item" asp-page="/Calendar"><i class="bi bi-calendar3"></i> My calendar</a></li>
+                            @if (isMod || isAdmin)
+                            {
+                                <li>
+                                    <a class="dropdown-item" asp-page="/Moderation/Reports">
+                                        <i class="bi bi-flag"></i> Reports
+                                        @if (openReports > 0)
+                                        {
+                                            <span class="badge rounded-pill text-bg-danger ms-1">@openReports</span>
+                                        }
+                                    </a>
+                                </li>
+                            }
+                            <li><a class="dropdown-item" asp-page="/Questions/Ask"><i class="bi bi-question-circle"></i> Ask a question</a></li>
+                            <li><a class="dropdown-item" asp-page="/Tutoring/Create"><i class="bi bi-easel"></i> Offer tutoring</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form method="post" asp-page="/Account/Logout">
+                                    <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Log out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-link kt-link-btn" asp-page="/Account/Login">Log in</a>
+                    <a class="btn btn-primary" asp-page="/Account/Register">Sign up free</a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    @if (TempData["Status"] is string status)
+    {
+        var isError = TempData["StatusType"] as string == "error";
+        <div class="container mt-3">
+            <div class="kt-flash @(isError ? "error" : "")" role="status">
+                <i class="bi @(isError ? "bi-exclamation-circle" : "bi-check-circle")"></i>
+                <span>@status</span>
+                <button type="button" class="btn-close ms-auto" aria-label="Dismiss" onclick="this.parentElement.remove()"></button>
+            </div>
+        </div>
+    }
+
+    <main role="main" class="kt-main">
+        @RenderBody()
+    </main>
+
+    <footer class="kt-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <a class="kt-brand mb-2" asp-page="/Index">
+                        <span class="kt-logo">K</span>
+                        <span>Kapwa<b>Turo</b></span>
+                    </a>
+                    <p class="text-muted mb-0">Kapwa means "fellow person." Turo means "to teach." KapwaTuro is where students help students, one question at a time.</p>
+                </div>
+                <div class="col-6 col-md-2 offset-md-1">
+                    <h6>Learn</h6>
+                    <a asp-page="/Questions/Index">Browse questions</a>
+                    <a asp-page="/Questions/Index" asp-route-filter="unanswered">Unanswered</a>
+                    <a asp-page="/Questions/Ask">Ask a question</a>
+                </div>
+                <div class="col-6 col-md-2">
+                    <h6>Tutoring</h6>
+                    <a asp-page="/Tutoring/Index">Find a tutor</a>
+                    <a asp-page="/Tutoring/Index" asp-route-price="free">Free sessions</a>
+                    <a asp-page="/Tutoring/Create">Become a tutor</a>
+                </div>
+                <div class="col-6 col-md-2">
+                    <h6>About</h6>
+                    <a asp-page="/Privacy">Privacy</a>
+                    <a asp-page="/Account/Register">Join KapwaTuro</a>
+                </div>
+            </div>
+            <div class="kt-footer-bottom">&copy; @DateTime.Now.Year KapwaTuro · Made by students, for students.</div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
