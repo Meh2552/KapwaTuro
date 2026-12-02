@@ -51,7 +51,7 @@ public class ProfileModel : KtPageModel
         Services = await Db.TutorServices.AsNoTracking()
             .Include(s => s.Tutor)
             .Include(s => s.Requests)
-            .Where(s => s.TutorId == user.Id)
+            .Where(s => s.TutorId == user.Id && !s.IsHidden)
             .OrderByDescending(s => s.CreatedAt)
             .ToListAsync();
 
@@ -114,6 +114,13 @@ public class ProfileModel : KtPageModel
         if (user.Role == Roles.Admin)
         {
             Flash($"{user.Name} is already an admin.", isError: true);
+            return RedirectToPage(new { name });
+        }
+
+        // admins can't be banned, so a banned user can't become one
+        if (user.IsBanned)
+        {
+            Flash("Unban this user first.", isError: true);
             return RedirectToPage(new { name });
         }
 

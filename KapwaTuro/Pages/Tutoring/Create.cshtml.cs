@@ -53,7 +53,7 @@ public class CreateModel(AppDbContext db) : KtPageModel(db)
         [Display(Name = "Offer this for free")]
         public bool IsFree { get; set; }
 
-        [Range(0, 5000, ErrorMessage = "Rate must be between ₱0 and ₱5,000.")]
+        [Range(0.0, 5000.0, ErrorMessage = "Rate must be between ₱0 and ₱5,000.")]
         [Display(Name = "Hourly rate (₱)")]
         public decimal Rate { get; set; } = 150;
 

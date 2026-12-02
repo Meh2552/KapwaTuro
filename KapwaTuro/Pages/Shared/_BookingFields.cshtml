@@ -1,0 +1,67 @@
+@model BookingFields
+@* message, length, date and time. Used for booking a session and for editing one *@
+<div class="mb-3">
+    <label asp-for="Booking.Message" class="form-label small"></label>
+    <textarea asp-for="Booking.Message" class="form-control" rows="4" placeholder="e.g. I'm having trouble with factoring. Our exam is next week."></textarea>
+    <span asp-validation-for="Booking.Message" class="field-validation-error"></span>
+</div>
+<div class="mb-3">
+    <div class="d-flex justify-content-between align-items-baseline">
+        <label for="duration-slider" class="form-label small mb-1">How long?</label>
+        <b class="kt-duration-value" id="duration-text">@Ui.Duration(Model.Booking.DurationMinutes)</b>
+    </div>
+    @* the slider sends the length in minutes (30 to 360, in 15 minute steps) *@
+    <input type="range" class="form-range kt-duration-slider" id="duration-slider"
+           name="Booking.DurationMinutes"
+           min="@SessionHours.MinLength" max="@SessionHours.MaxLength" step="@SessionHours.LengthStep"
+           value="@Model.Booking.DurationMinutes" />
+    <div class="d-flex justify-content-between small text-muted kt-duration-ends">
+        <span>@Ui.Duration(SessionHours.MinLength)</span>
+        <span>@Ui.Duration(SessionHours.MaxLength)</span>
+    </div>
+    @* quick picks for common lengths *@
+    <div class="kt-duration-quick">
+        @foreach (var mins in new[] { 30, 60, 90, 120, 180, 240 })
+        {
+            <button type="button" class="kt-duration-chip" data-minutes="@mins">@Ui.Duration(mins)</button>
+        }
+    </div>
+    <span asp-validation-for="Booking.DurationMinutes" class="field-validation-error"></span>
+</div>
+<div class="mb-3">
+    <label class="form-label small">Pick a date and start time</label>
+    @* the calendar is drawn by wwwroot/js/booking-calendar.js *@
+    <div class="kt-picker" id="booking-picker"
+         data-busy="@Model.BusyTimesJson"
+         data-start-hour="@SessionHours.StartHour"
+         data-end-hour="@SessionHours.EndHour"
+         data-step="@SessionHours.MinuteStep"
+         data-days="@SessionHours.DaysAhead"
+         data-rate="@Model.Rate.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)">
+        <div class="kt-picker-head">
+            <button type="button" class="kt-picker-nav" data-prev aria-label="Previous month"><i class="bi bi-chevron-left"></i></button>
+            <b data-title></b>
+            <button type="button" class="kt-picker-nav" data-next aria-label="Next month"><i class="bi bi-chevron-right"></i></button>
+        </div>
+        <div class="kt-picker-grid" data-grid></div>
+
+        @* start time: type it in the box or drag the slider, they stay in sync *@
+        <div class="kt-time-pick" data-time-area hidden>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <label for="start-time" class="small fw-semibold mb-0">Start time</label>
+                <input type="time" id="start-time" class="form-control form-control-sm kt-time-input" step="@(SessionHours.MinuteStep * 60)" />
+                <span class="small text-muted text-nowrap" data-end-text></span>
+            </div>
+            <input type="range" class="form-range" id="start-slider" aria-label="Start time slider" />
+            <div class="kt-timeline" data-timeline aria-hidden="true"></div>
+            <div class="kt-timeline-labels" data-timeline-labels aria-hidden="true"></div>
+            <div class="kt-time-status" data-status></div>
+        </div>
+        <p class="kt-picker-hint" data-day-hint>Pick a day to choose a time.</p>
+        <div class="kt-picker-chosen" data-chosen></div>
+    </div>
+    <input type="hidden" name="Booking.SessionDate" id="booking-date"
+           value="@(Model.Booking.SessionDate?.ToString("yyyy-MM-ddTHH:mm"))" />
+    <span asp-validation-for="Booking.SessionDate" class="field-validation-error" id="booking-date-error"></span>
+    <div class="form-text">Grey blocks on the timeline are times the tutor is already booked. Sessions run between 8 AM and 8 PM. The tutor is usually free: <b>@Model.Availability</b>.</div>
+</div>

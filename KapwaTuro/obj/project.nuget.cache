@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "2TF3ltfqU4Y=",
+  "dgSpecHash": "OYkJI/2h5Is=",
   "success": true,
-  "projectFilePath": "d:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\KapwaTuro.csproj",
+  "projectFilePath": "D:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\KapwaTuro.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Nathan Pogi\\.nuget\\packages\\azure.core\\1.50.0\\azure.core.1.50.0.nupkg.sha512",
     "C:\\Users\\Nathan Pogi\\.nuget\\packages\\azure.identity\\1.17.1\\azure.identity.1.17.1.nupkg.sha512",

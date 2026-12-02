@@ -44,8 +44,10 @@
                             <span class="kt-cal-num">@day.Day</span>
                             @foreach (var s in sessions)
                             {
-                                <a class="kt-cal-event @s.Status" asp-page="/Tutoring/Details" asp-route-id="@s.TutorServiceId"
-                                   title="@s.SessionDate.ToString("h:mm tt") – @s.SessionEnd.ToString("h:mm tt") · @s.TutorService.Title · with @Model.OtherPerson(s).Name (@s.Status)">
+                                // deleted services don't have a page anymore, so open the history instead
+                                var link = s.TutorService.IsHidden ? Url.Page("/Tutoring/History") : Url.Page("/Tutoring/Details", new { id = s.TutorServiceId });
+                                <a class="kt-cal-event @s.StatusText" href="@link"
+                                   title="@s.SessionDate.ToString("h:mm tt") – @s.SessionEnd.ToString("h:mm tt") · @s.TutorService.Title · with @Model.OtherPerson(s).Name (@s.StatusText)">
                                     <b>@Ui.ShortTime(s.SessionDate)–@Ui.ShortTime(s.SessionEnd)</b>
                                     <span>@(Model.IAmTutor(s) ? "Teach" : "Learn"): @s.TutorService.Subject</span>
                                 </a>
@@ -57,6 +59,7 @@
                 <div class="kt-cal-legend">
                     <span><i class="kt-dot-legend Accepted"></i> Confirmed</span>
                     <span><i class="kt-dot-legend Pending"></i> Waiting for tutor</span>
+                    <span><i class="kt-dot-legend Completed"></i> Completed or expired</span>
                 </div>
             </div>
         </div>
@@ -82,6 +85,7 @@
                         </div>
                     </a>
                 }
+                <a class="small d-block mt-3" asp-page="/Tutoring/History"><i class="bi bi-clock-history"></i> Session history</a>
             </div>
         </aside>
     </div>

@@ -1,0 +1,20 @@
+@model User
+@* Ban / Unban button. Only show this to admins. Admins can't be banned. *@
+@if (Model.IsBanned || Model.Role != Roles.Admin)
+{
+    var question = Model.IsBanned
+        ? "Let this user log in again?"
+        : "Ban this user? They will be logged out and their upcoming sessions will be cancelled.";
+    <form method="post" asp-page="/Moderation/Users" asp-page-handler="ToggleBan" asp-route-id="@Model.Id"
+          onsubmit="return confirm('@question');">
+        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+        @if (Model.IsBanned)
+        {
+            <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-unlock"></i> Unban</button>
+        }
+        else
+        {
+            <button type="submit" class="btn kt-btn-danger"><i class="bi bi-slash-circle"></i> Ban</button>
+        }
+    </form>
+}

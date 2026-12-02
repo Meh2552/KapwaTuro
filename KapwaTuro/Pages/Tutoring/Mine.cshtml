@@ -1,0 +1,52 @@
+@page
+@model KapwaTuro.Pages.Tutoring.MineModel
+@{
+    ViewData["Title"] = "My tutoring";
+}
+
+<div class="container">
+    <div class="kt-page-head d-md-flex justify-content-between align-items-end gap-3">
+        <div>
+            <h1>My tutoring</h1>
+            <p>The services you posted and the session requests in them.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
+            <a class="btn btn-light-soft" asp-page="/Tutoring/History" asp-route-show="tutor"><i class="bi bi-clock-history"></i> Session history</a>
+            <a class="btn btn-primary" asp-page="/Tutoring/Create"><i class="bi bi-plus-lg"></i> New service</a>
+        </div>
+    </div>
+
+    @if (Model.Services.Count == 0)
+    {
+        <div class="kt-card kt-empty">
+            <i class="bi bi-easel"></i>
+            <p class="mb-3">You haven't posted a tutoring service yet.</p>
+            <a class="btn btn-primary" asp-page="/Tutoring/Create">Offer your first service</a>
+        </div>
+    }
+
+    @foreach (var s in Model.Services)
+    {
+        var pending = Model.Pending(s);
+        var accepted = Model.Accepted(s);
+        <div class="kt-card">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <h2 class="h5 mb-0"><a class="text-dark" asp-page="/Tutoring/Details" asp-route-id="@s.Id">@s.Title</a></h2>
+                @if (pending.Count > 0)
+                {
+                    <span class="badge rounded-pill text-bg-danger">@pending.Count pending</span>
+                }
+            </div>
+            <div class="small text-muted mb-3">@s.Subject · @Ui.Rate(s.Rate) · @s.SessionsDone @(s.SessionsDone == 1 ? "session" : "sessions") done</div>
+
+            @if (pending.Count == 0 && accepted.Count == 0)
+            {
+                <p class="text-muted small mb-0">No pending requests or upcoming sessions.</p>
+            }
+            @foreach (var r in pending.Concat(accepted))
+            {
+                <partial name="_SessionRow" model="new SessionActions { Request = r, IsTutor = true }" />
+            }
+        </div>
+    }
+</div>

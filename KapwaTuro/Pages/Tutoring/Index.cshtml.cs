@@ -13,6 +13,7 @@ public class IndexModel(AppDbContext db) : KtPageModel(db)
     [BindProperty(SupportsGet = true)] public string? Price { get; set; }
 
     public List<TutorService> Services { get; private set; } = [];
+    public int PendingCount { get; private set; }   // requests waiting for my answer
 
     public bool HasFilters => !string.IsNullOrWhiteSpace(Search) || !string.IsNullOrEmpty(Subject)
                               || !string.IsNullOrEmpty(Mode) || !string.IsNullOrEmpty(Price);
@@ -35,5 +36,8 @@ public class IndexModel(AppDbContext db) : KtPageModel(db)
         };
 
         Services = await query.OrderByDescending(x => x.Rating).ThenByDescending(x => x.CreatedAt).ToListAsync();
+
+        if (CurrentUserId != null)
+            PendingCount = await Db.PendingRequestCountAsync(CurrentUserId.Value);
     }
 }

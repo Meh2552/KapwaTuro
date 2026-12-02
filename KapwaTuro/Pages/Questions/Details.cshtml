@@ -45,6 +45,14 @@
                             <i class="bi bi-flag"></i> Report
                         </a>
                     }
+                    @if (Model.IsAsker)
+                    {
+                        <form method="post" asp-page-handler="ToggleMute" asp-route-id="@q.Id" class="@(q.IsSolved ? "" : "ms-auto")">
+                            <button type="submit" class="btn btn-sm btn-light-soft" title="Notifications about new answers">
+                                <i class="bi @(q.IsMuted ? "bi-bell" : "bi-bell-slash")"></i> @(q.IsMuted ? "Unmute answers" : "Mute answers")
+                            </button>
+                        </form>
+                    }
                 </div>
                 <partial name="_CommentSection" model="new CommentSection(Model.Comments, null)" />
             </article>
@@ -86,9 +94,13 @@
                                 <a class="kt-author" asp-page="/Profile" asp-route-name="@a.Author.Username">@a.Author.Name</a>
                                 <span class="kt-dot"></span>
                                 <span>@Ui.TimeAgo(a.CreatedAt)</span>
+                                @if (meId != null && !isMine)
+                                {
+                                    <div class="ms-auto"><a class="kt-link-danger" asp-page="/Report" asp-route-answerId="@a.Id"><i class="bi bi-flag"></i> Report</a></div>
+                                }
                                 @if (Model.IsModerator)
                                 {
-                                    <form method="post" asp-page-handler="DeleteAnswer" asp-route-id="@q.Id" asp-route-answerId="@a.Id" class="ms-auto"
+                                    <form method="post" asp-page-handler="DeleteAnswer" asp-route-id="@q.Id" asp-route-answerId="@a.Id" class="@(isMine ? "ms-auto" : "")"
                                           onsubmit="return confirm('Delete this answer and its comments? The points it earned will be taken back.');">
                                         <button type="submit" class="kt-link-danger"><i class="bi bi-shield-x"></i> Delete</button>
                                     </form>

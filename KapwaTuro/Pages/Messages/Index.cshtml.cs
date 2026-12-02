@@ -85,7 +85,7 @@ public class IndexModel : KtPageModel
         {
             string username = s.Substring(1);
             return Db.Users.AsNoTracking()
-                .Where(u => u.Id != me && u.Username.Contains(username))
+                .Where(u => u.Id != me && !u.IsBanned && u.Username.Contains(username))
                 .OrderBy(u => u.Username.StartsWith(username) ? 0 : 1)  // usernames that start with it come first
                 .ThenBy(u => u.Username)
                 .Take(max)
@@ -93,7 +93,7 @@ public class IndexModel : KtPageModel
         }
 
         return Db.Users.AsNoTracking()
-            .Where(u => u.Id != me && (u.Name.Contains(s) || u.Username.Contains(s)))
+            .Where(u => u.Id != me && !u.IsBanned && (u.Name.Contains(s) || u.Username.Contains(s)))
             .OrderBy(u => u.Name.StartsWith(s) || u.Username.StartsWith(s) ? 0 : 1)  // starts with the text = first
             .ThenBy(u => u.Name)
             .Take(max)

@@ -47,9 +47,9 @@ public class IndexModel : KtPageModel
             .ToListAsync();
 
         FeaturedServices = await Db.ServiceCards().OrderByDescending(s => s.Rating).Take(3).ToListAsync();
-        Leaders = await Db.Users.AsNoTracking().OrderByDescending(u => u.Points).Take(5).ToListAsync();
+        Leaders = await Db.Users.AsNoTracking().Where(u => !u.IsBanned).OrderByDescending(u => u.Points).Take(5).ToListAsync();
         SubjectCounts = await Db.SubjectCountsAsync();
         Stats = (questionCount, await Db.Answers.CountAsync(),
-                 await Db.TutorServices.CountAsync(), await Db.Users.CountAsync());
+                 await Db.TutorServices.CountAsync(s => !s.IsHidden && !s.Tutor.IsBanned), await Db.Users.CountAsync());
     }
 }

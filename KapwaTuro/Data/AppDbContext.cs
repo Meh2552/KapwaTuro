@@ -18,6 +18,7 @@ public class AppDbContext : DbContext
     public DbSet<BookingRequest> BookingRequests { get; set; }
     public DbSet<Message> Messages { get; set; }
     public DbSet<Report> Reports { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -81,7 +82,15 @@ public class AppDbContext : DbContext
             .HasForeignKey(r => r.QuestionId).OnDelete(DeleteBehavior.SetNull);
         modelBuilder.Entity<Report>().HasOne(r => r.Message).WithMany()
             .HasForeignKey(r => r.MessageId).OnDelete(DeleteBehavior.SetNull);
+        // SetNull doesn't work here (multiple cascade paths again), so Questions/Details clears CommentId and AnswerId in the code
+        modelBuilder.Entity<Report>().HasOne(r => r.Comment).WithMany()
+            .HasForeignKey(r => r.CommentId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Report>().HasOne(r => r.Answer).WithMany()
+            .HasForeignKey(r => r.AnswerId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Report>().HasOne(r => r.Reporter).WithMany()
             .HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Notification>().HasOne(n => n.User).WithMany()
+            .HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 }

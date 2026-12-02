@@ -1,0 +1,56 @@
+@page "{id:int}"
+@model KapwaTuro.Pages.Tutoring.EditRequestModel
+@{
+    ViewData["Title"] = "Edit session";
+    var r = Model.Session;
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="kt-page-head">
+                <h1>Edit session</h1>
+                <p>@r.TutorService.Title with @r.TutorService.Tutor.Name</p>
+            </div>
+
+            <div class="kt-card">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                    <span>Now: <b>@Ui.SessionTime(r)</b></span>
+                    <span class="kt-status @r.StatusText">@r.StatusText</span>
+                </div>
+                <div class="kt-callout info small mb-3">
+                    <i class="bi bi-info-circle"></i> Changing only the message doesn't need approval.
+                    If you change the date, time or length, the tutor has to approve it again.
+                </div>
+
+                <form method="post" id="booking-form"
+                      data-accepted="@(r.Status == RequestStatus.Accepted ? "yes" : "no")"
+                      data-old-date="@r.SessionDate.ToString("yyyy-MM-ddTHH:mm")" data-old-length="@r.DurationMinutes">
+                    <partial name="_BookingFields" model="Model.Fields" />
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-lg"></i> Save changes</button>
+                    <a class="btn btn-link kt-link-btn w-100 mt-1" asp-page="/Tutoring/Details" asp-route-id="@r.TutorServiceId">Go back without saving</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/booking-calendar.js" asp-append-version="true"></script>
+    <script>
+        // moving an accepted session gives up the old time, so ask first
+        (function () {
+            var form = document.getElementById('booking-form');
+            form.addEventListener('submit', function (e) {
+                if (e.defaultPrevented || !$(form).valid()) return;
+                var changed = document.getElementById('booking-date').value !== form.dataset.oldDate
+                    || document.getElementById('duration-slider').value !== form.dataset.oldLength;
+                if (form.dataset.accepted === 'yes' && changed) {
+                    if (!confirm('This session is already accepted. If you move it, you lose the old time and the tutor has to approve it again. Continue?'))
+                        e.preventDefault();
+                }
+            });
+        })();
+    </script>
+}

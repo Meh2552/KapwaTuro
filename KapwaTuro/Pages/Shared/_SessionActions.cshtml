@@ -1,0 +1,51 @@
+@model SessionActions
+@{
+    // The buttons for one session. They all post to Pages/Tutoring/Session.cshtml.cs
+    var r = Model.Request;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var canAnswer = Model.IsTutor && r.Status == RequestStatus.Pending && !r.IsExpired;
+    var canClose = Model.IsTutor && r.HasEnded;
+    var canEdit = !Model.IsTutor && r.CanChange;
+    var canCancel = r.CanChange && (!Model.IsTutor || r.Status == RequestStatus.Accepted);
+}
+@if (canAnswer || canClose || canEdit || canCancel)
+{
+    <div class="kt-session-actions">
+        @if (canAnswer)
+        {
+            <form method="post" asp-page="/Tutoring/Session" asp-page-handler="Accept" asp-route-id="@r.Id">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <input type="hidden" name="seenTime" value="@r.TimeKey" />
+                <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-check-lg"></i> Accept</button>
+            </form>
+            <form method="post" asp-page="/Tutoring/Session" asp-page-handler="Decline" asp-route-id="@r.Id">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button class="btn btn-sm btn-outline-secondary" type="submit">Decline</button>
+            </form>
+        }
+        @if (canClose)
+        {
+            <form method="post" asp-page="/Tutoring/Session" asp-page-handler="Complete" asp-route-id="@r.Id">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button class="btn btn-sm btn-primary" type="submit"><i class="bi bi-check2-all"></i> Mark as completed</button>
+            </form>
+            <form method="post" asp-page="/Tutoring/Session" asp-page-handler="Cancel" asp-route-id="@r.Id"
+                  onsubmit="return confirm('Mark this session as cancelled? Use this if the session did not happen. This cannot be undone.');">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-x-lg"></i> Mark as cancelled</button>
+            </form>
+        }
+        @if (canEdit)
+        {
+            <a class="btn btn-sm btn-light-soft" asp-page="/Tutoring/EditRequest" asp-route-id="@r.Id"><i class="bi bi-pencil"></i> Edit / reschedule</a>
+        }
+        @if (canCancel)
+        {
+            <form method="post" asp-page="/Tutoring/Session" asp-page-handler="Cancel" asp-route-id="@r.Id"
+                  onsubmit="return confirm('Cancel this session? This cannot be undone.');">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button class="btn btn-sm kt-btn-danger" type="submit"><i class="bi bi-x-lg"></i> Cancel session</button>
+            </form>
+        }
+    </div>
+}

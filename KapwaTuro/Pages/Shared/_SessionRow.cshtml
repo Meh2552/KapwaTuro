@@ -1,0 +1,17 @@
+@model SessionActions
+@{
+    // One session with the student, message, time and buttons (what the tutor sees)
+    var r = Model.Request;
+}
+<div class="kt-request">
+    <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+        @Ui.Avatar(r.Student.Name, "sm")
+        <a class="fw-semibold text-dark" asp-page="/Profile" asp-route-name="@r.Student.Username">@r.Student.Name</a>
+        <span class="text-muted small">· @Ui.TimeAgo(r.CreatedAt)</span>
+        <span class="kt-status @r.StatusText ms-auto">@r.StatusText</span>
+    </div>
+    <div class="kt-body small mb-2">@r.Message</div>
+    <div class="small text-muted"><i class="bi bi-calendar-event"></i> Session: <b>@Ui.SessionTime(r)</b></div>
+    <partial name="_SessionActions" model="Model" />
+    <a class="btn btn-sm btn-light-soft mt-2" asp-page="/Messages/Thread" asp-route-name="@r.Student.Username"><i class="bi bi-chat-dots"></i> Message @r.Student.Name.Split(' ')[0]</a>
+</div>

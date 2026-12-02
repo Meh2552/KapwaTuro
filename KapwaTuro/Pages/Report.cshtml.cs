@@ -6,7 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KapwaTuro.Pages;
 
-// Page for reporting a question (/Report?questionId=5) or a message (/Report?messageId=7).
+// Page for reporting a question (/Report?questionId=5), a message (/Report?messageId=7)
+// a comment (/Report?commentId=9) or an answer (/Report?answerId=3).
 // You have to be logged in (see Program.cs).
 public class ReportModel : KtPageModel
 {
@@ -16,6 +17,8 @@ public class ReportModel : KtPageModel
 
     [BindProperty(SupportsGet = true)] public int? QuestionId { get; set; }
     [BindProperty(SupportsGet = true)] public int? MessageId { get; set; }
+    [BindProperty(SupportsGet = true)] public int? CommentId { get; set; }
+    [BindProperty(SupportsGet = true)] public int? AnswerId { get; set; }
 
     [BindProperty]
     [Required(ErrorMessage = "Pick a reason.")]
@@ -28,6 +31,8 @@ public class ReportModel : KtPageModel
     // the thing being reported (only one of these is set)
     public Question? ReportedQuestion { get; private set; }
     public Message? ReportedMessage { get; private set; }
+    public Comment? ReportedComment { get; private set; }
+    public Answer? ReportedAnswer { get; private set; }
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -59,6 +64,8 @@ public class ReportModel : KtPageModel
             ReporterId = CurrentUserId!.Value,
             QuestionId = ReportedQuestion?.Id,
             MessageId = ReportedMessage?.Id,
+            CommentId = ReportedComment?.Id,
+            AnswerId = ReportedAnswer?.Id,
             Reason = Reason,
             Details = Details?.Trim() ?? ""
         };
@@ -77,6 +84,20 @@ public class ReportModel : KtPageModel
             report.SavedText = ReportedMessage.Body;
             report.SavedAuthor = ReportedMessage.Sender.Name;
         }
+        else if (ReportedComment != null)
+        {
+            report.ItemType = "Comment";
+            report.SavedTitle = ReportedComment.Question.Title;
+            report.SavedText = ReportedComment.Body;
+            report.SavedAuthor = ReportedComment.Author.Name;
+        }
+        else if (ReportedAnswer != null)
+        {
+            report.ItemType = "Answer";
+            report.SavedTitle = ReportedAnswer.Question.Title;
+            report.SavedText = Cut(ReportedAnswer.Body, 2000);
+            report.SavedAuthor = ReportedAnswer.Author.Name;
+        }
 
         Db.Reports.Add(report);
         await Db.SaveChangesAsync();
@@ -85,7 +106,7 @@ public class ReportModel : KtPageModel
         return GoBack();
     }
 
-    // Finds the question or message. Returns an error message if it can't be reported.
+    // Finds the question, message, comment or answer. Returns an error message if it can't be reported.
     private async Task<string?> LoadAsync()
     {
         int me = CurrentUserId!.Value;
@@ -93,6 +114,8 @@ public class ReportModel : KtPageModel
         if (QuestionId != null)
         {
             MessageId = null; // only one thing can be reported at a time
+            CommentId = null;
+            AnswerId = null;
             ReportedQuestion = await Db.Questions.AsNoTracking()
                 .Include(q => q.Author)
                 .FirstOrDefaultAsync(q => q.Id == QuestionId);
@@ -103,6 +126,8 @@ public class ReportModel : KtPageModel
         }
         else if (MessageId != null)
         {
+            CommentId = null;
+            AnswerId = null;
             // you can only report messages that were sent to you
             // (don't load other people's messages, GoBack() would show who sent them)
             ReportedMessage = await Db.Messages.AsNoTracking()
@@ -110,6 +135,29 @@ public class ReportModel : KtPageModel
                 .FirstOrDefaultAsync(m => m.Id == MessageId && m.RecipientId == me);
             if (ReportedMessage == null)
                 return "You can only report messages that were sent to you.";
+        }
+        else if (CommentId != null)
+        {
+            AnswerId = null;
+            ReportedComment = await Db.Comments.AsNoTracking()
+                .Include(c => c.Author)
+                .Include(c => c.Question)
+                .FirstOrDefaultAsync(c => c.Id == CommentId);
+            if (ReportedComment == null || ReportedComment.IsDeleted)
+                return "That comment doesn't exist anymore.";
+            if (ReportedComment.AuthorId == me)
+                return "You can't report your own comment.";
+        }
+        else if (AnswerId != null)
+        {
+            ReportedAnswer = await Db.Answers.AsNoTracking()
+                .Include(a => a.Author)
+                .Include(a => a.Question)
+                .FirstOrDefaultAsync(a => a.Id == AnswerId);
+            if (ReportedAnswer == null)
+                return "That answer doesn't exist anymore.";
+            if (ReportedAnswer.AuthorId == me)
+                return "You can't report your own answer.";
         }
         else
         {
@@ -121,7 +169,9 @@ public class ReportModel : KtPageModel
             r.ReporterId == me &&
             r.Status == ReportStatus.Open &&
             r.QuestionId == QuestionId &&
-            r.MessageId == MessageId);
+            r.MessageId == MessageId &&
+            r.CommentId == CommentId &&
+            r.AnswerId == AnswerId);
         if (alreadyReported)
             return "You already reported this. A moderator will look at it soon.";
 
@@ -141,6 +191,10 @@ public class ReportModel : KtPageModel
             return RedirectToPage("/Questions/Details", new { id = ReportedQuestion.Id });
         if (ReportedMessage != null)
             return RedirectToPage("/Messages/Thread", new { name = ReportedMessage.Sender.Username });
+        if (ReportedComment != null)
+            return LocalRedirect($"/Questions/Details/{ReportedComment.QuestionId}#comment-{ReportedComment.Id}");
+        if (ReportedAnswer != null)
+            return LocalRedirect($"/Questions/Details/{ReportedAnswer.QuestionId}#answer-{ReportedAnswer.Id}");
         return RedirectToPage("/Index");
     }
 }

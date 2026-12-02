@@ -26,8 +26,13 @@ builder.Services.AddRazorPages(options =>
     // pages you have to be logged in to see
     options.Conventions.AuthorizePage("/Questions/Ask");
     options.Conventions.AuthorizePage("/Tutoring/Create");
+    options.Conventions.AuthorizePage("/Tutoring/Mine");
+    options.Conventions.AuthorizePage("/Tutoring/History");
+    options.Conventions.AuthorizePage("/Tutoring/EditRequest");
+    options.Conventions.AuthorizePage("/Tutoring/Session");
     options.Conventions.AuthorizeFolder("/Messages");
     options.Conventions.AuthorizePage("/Calendar");
+    options.Conventions.AuthorizePage("/Notifications");
     options.Conventions.AuthorizePage("/Report");
     options.Conventions.AuthorizeFolder("/Moderation"); // the page itself checks for moderator
 });
@@ -56,6 +61,32 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Handle one form at a time. Without this, double clicking a button could run it twice
+// at the same moment (ex. +10 points twice, or two bookings for the same time).
+var oneAtATime = new SemaphoreSlim(1, 1);
+app.Use(async (context, next) =>
+{
+    if (!HttpMethods.IsPost(context.Request.Method))
+    {
+        await next();
+        return;
+    }
+
+    // read the whole form first, so a slow connection doesn't make everyone else wait
+    if (context.Request.HasFormContentType)
+        await context.Request.ReadFormAsync();
+
+    await oneAtATime.WaitAsync(context.RequestAborted);
+    try
+    {
+        await next();
+    }
+    finally
+    {
+        oneAtATime.Release();
+    }
+});
 
 app.MapStaticAssets();
 app.MapRazorPages()

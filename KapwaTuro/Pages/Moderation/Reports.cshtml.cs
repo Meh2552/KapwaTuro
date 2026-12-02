@@ -32,6 +32,10 @@ public class ReportsModel : KtPageModel
             .Include(r => r.Question).ThenInclude(q => q!.Author)
             .Include(r => r.Message).ThenInclude(m => m!.Sender)
             .Include(r => r.Message).ThenInclude(m => m!.Recipient)
+            .Include(r => r.Answer).ThenInclude(a => a!.Author)
+            .Include(r => r.Answer).ThenInclude(a => a!.Question)
+            .Include(r => r.Comment).ThenInclude(c => c!.Author)
+            .Include(r => r.Comment).ThenInclude(c => c!.Question)
             .AsSplitQuery();
 
         if (ShowingClosed)
@@ -118,6 +122,26 @@ public class ReportsModel : KtPageModel
         Db.Messages.Remove(report.Message); // the reports' MessageId becomes null
         await Db.SaveChangesAsync();
         Flash("The message was deleted. The report was moved to the Closed tab.");
+        return RedirectToPage(new { Show });
+    }
+
+    // deletes a reported comment. The replies under it stay, and so does the report (in the Closed tab).
+    public async Task<IActionResult> OnPostDeleteCommentAsync(int id)
+    {
+        if (!IsModerator)
+            return Forbid();
+
+        var report = await Db.Reports
+            .Include(r => r.Comment).ThenInclude(c => c!.Question)
+            .FirstOrDefaultAsync(r => r.Id == id);
+        if (report == null || report.Comment == null || report.Comment.IsDeleted)
+        {
+            Flash("That comment doesn't exist anymore.", true);
+            return RedirectToPage(new { Show });
+        }
+
+        await Db.DeleteCommentAsModeratorAsync(report.Comment);
+        Flash("The comment was deleted. The report was moved to the Closed tab.");
         return RedirectToPage(new { Show });
     }
 }

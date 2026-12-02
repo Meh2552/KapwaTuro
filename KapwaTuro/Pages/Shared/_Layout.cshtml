@@ -11,6 +11,8 @@
         me = await Db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == myId);
     }
     var unread = me is null ? 0 : await Db.Messages.CountAsync(m => m.RecipientId == me.Id && m.ReadAt == null);
+    var pendingRequests = me is null ? 0 : await KapwaTuro.Data.ForumQueries.PendingRequestCountAsync(Db, me.Id);
+    var newNotifications = me is null ? 0 : await Db.Notifications.CountAsync(n => n.UserId == me.Id && !n.IsRead);
     var isMod = User.IsInRole(Roles.Moderator);
     var isAdmin = User.IsInRole(Roles.Admin);
     // moderators and admins see how many reports are waiting
@@ -49,11 +51,22 @@
                         <a class="nav-link @Active("/Questions")" asp-page="/Questions/Index"><i class="bi bi-chat-square-text"></i> Questions</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link @Active("/Tutoring")" asp-page="/Tutoring/Index"><i class="bi bi-mortarboard"></i> Tutoring</a>
+                        <a class="nav-link @Active("/Tutoring")" asp-page="/Tutoring/Index"><i class="bi bi-mortarboard"></i> Tutoring
+                            @if (pendingRequests > 0)
+                            {
+                                <span class="badge rounded-pill text-bg-danger ms-1" title="Session requests waiting for you">@pendingRequests</span>
+                            }
+                        </a>
                     </li>
+                    @if (isAdmin)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @Active("/Moderation/Users")" asp-page="/Moderation/Users"><i class="bi bi-people"></i> Users</a>
+                        </li>
+                    }
                 </ul>
 
-                <form class="kt-nav-search" asp-page="/Questions/Index" method="get" role="search">
+                <form class="kt-nav-search @(isAdmin ? "for-admin" : "")" asp-page="/Questions/Index" method="get" role="search">
                     <i class="bi bi-search"></i>
                     <input type="search" name="search" placeholder="Search questions…" aria-label="Search questions" />
                 </form>
@@ -63,7 +76,7 @@
                     <a class="btn btn-primary kt-btn-ask" asp-page="/Questions/Ask"><i class="bi bi-plus-lg"></i> Ask</a>
                     @if (isMod || isAdmin)
                     {
-                        <a class="kt-icon-btn @Active("/Moderation")" asp-page="/Moderation/Reports" title="Reports" aria-label="Reports@(openReports > 0 ? $", {openReports} open" : "")">
+                        <a class="kt-icon-btn @Active("/Moderation/Reports")" asp-page="/Moderation/Reports" title="Reports" aria-label="Reports@(openReports > 0 ? $", {openReports} open" : "")">
                             <i class="bi bi-flag"></i>
                             @if (openReports > 0)
                             {
@@ -73,6 +86,13 @@
                     }
                     <a class="kt-icon-btn @Active("/Calendar")" asp-page="/Calendar" title="My calendar" aria-label="My calendar">
                         <i class="bi bi-calendar3"></i>
+                    </a>
+                    <a class="kt-icon-btn @Active("/Notifications")" asp-page="/Notifications" title="Notifications" aria-label="Notifications@(newNotifications > 0 ? $", {newNotifications} new" : "")">
+                        <i class="bi bi-bell"></i>
+                        @if (newNotifications > 0)
+                        {
+                            <span class="kt-badge">@(newNotifications > 9 ? "9+" : newNotifications.ToString())</span>
+                        }
                     </a>
                     <a class="kt-icon-btn @Active("/Messages")" asp-page="/Messages/Index" title="Messages" aria-label="Messages@(unread > 0 ? $", {unread} unread" : "")">
                         <i class="bi bi-chat-dots"></i>
@@ -111,6 +131,16 @@
                                 </a>
                             </li>
                             <li><a class="dropdown-item" asp-page="/Calendar"><i class="bi bi-calendar3"></i> My calendar</a></li>
+                            <li>
+                                <a class="dropdown-item" asp-page="/Tutoring/Mine">
+                                    <i class="bi bi-person-workspace"></i> My tutoring
+                                    @if (pendingRequests > 0)
+                                    {
+                                        <span class="badge rounded-pill text-bg-danger ms-1">@pendingRequests</span>
+                                    }
+                                </a>
+                            </li>
+                            <li><a class="dropdown-item" asp-page="/Tutoring/History"><i class="bi bi-clock-history"></i> Session history</a></li>
                             @if (isMod || isAdmin)
                             {
                                 <li>

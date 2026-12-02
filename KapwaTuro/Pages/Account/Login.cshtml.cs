@@ -44,6 +44,12 @@ public class LoginModel : KtPageModel
             return Page();
         }
 
+        if (user.IsBanned)
+        {
+            ModelState.AddModelError(string.Empty, "This account was banned by an admin.");
+            return Page();
+        }
+
         await LogInAsync(user, Input.RememberMe);
         Flash($"Welcome back, {user.Name.Split(' ')[0]}!");
         return LocalRedirect(GetReturnUrl());

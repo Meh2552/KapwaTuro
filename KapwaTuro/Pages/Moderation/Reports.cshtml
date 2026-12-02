@@ -7,7 +7,7 @@
 <div class="container">
     <div class="kt-page-head">
         <h1><i class="bi bi-shield-exclamation"></i> Reports</h1>
-        <p>Questions and messages that students reported. Check each one, then resolve or dismiss it.</p>
+        <p>Questions, answers, comments and messages that students reported. Check each one, then resolve or dismiss it.</p>
     </div>
 
     <nav class="kt-tabs mb-3" aria-label="Report status">
@@ -75,9 +75,31 @@
                     }
                 </div>
             }
+            else if (r.Comment != null && !r.Comment.IsDeleted)
+            {
+                var c = r.Comment;
+                <div class="kt-report-preview">
+                    <div class="small text-muted mb-1">
+                        <a asp-page="/Profile" asp-route-name="@c.Author.Username">@c.Author.Name</a> commented on
+                        <a asp-page="/Questions/Details" asp-route-id="@c.QuestionId" asp-fragment="comment-@c.Id">@c.Question.Title</a> · @Ui.TimeAgo(c.CreatedAt)
+                    </div>
+                    <div class="kt-body small">@c.Body</div>
+                </div>
+            }
+            else if (r.Answer != null)
+            {
+                var a = r.Answer;
+                <div class="kt-report-preview">
+                    <div class="small text-muted mb-1">
+                        <a asp-page="/Profile" asp-route-name="@a.Author.Username">@a.Author.Name</a> answered
+                        <a asp-page="/Questions/Details" asp-route-id="@a.QuestionId" asp-fragment="answer-@a.Id">@a.Question.Title</a> · @Ui.TimeAgo(a.CreatedAt)
+                    </div>
+                    <div class="kt-body small">@(a.Body.Length > 400 ? a.Body.Substring(0, 400) + "…" : a.Body)</div>
+                </div>
+            }
             else
             {
-                @* the question/message was deleted, so show the copy we saved when it was reported *@
+                @* the question/answer/comment/message was deleted, so show the copy we saved when it was reported *@
                 <div class="kt-report-preview deleted">
                     <div class="small text-muted mb-1">
                         This @r.ItemType.ToLower() was deleted. Saved copy from when it was reported:
@@ -112,11 +134,22 @@
                 {
                     <a class="btn btn-sm btn-light-soft" asp-page="/Questions/Details" asp-route-id="@r.Question.Id"><i class="bi bi-box-arrow-up-right"></i> Open question (to delete it)</a>
                 }
+                @if (r.Answer != null)
+                {
+                    <a class="btn btn-sm btn-light-soft" asp-page="/Questions/Details" asp-route-id="@r.Answer.QuestionId" asp-fragment="answer-@r.Answer.Id"><i class="bi bi-box-arrow-up-right"></i> Open answer (to delete it)</a>
+                }
                 @if (r.Message != null)
                 {
                     <form method="post" asp-page-handler="DeleteMessage" asp-route-id="@r.Id" asp-route-show="@Model.Show"
                           onsubmit="return confirm('Delete this message? The report will move to the Closed tab.');">
                         <button class="btn btn-sm kt-btn-danger" type="submit"><i class="bi bi-trash3"></i> Delete message</button>
+                    </form>
+                }
+                @if (r.Comment != null && !r.Comment.IsDeleted)
+                {
+                    <form method="post" asp-page-handler="DeleteComment" asp-route-id="@r.Id" asp-route-show="@Model.Show"
+                          onsubmit="return confirm('Delete this comment? The report will move to the Closed tab.');">
+                        <button class="btn btn-sm kt-btn-danger" type="submit"><i class="bi bi-trash3"></i> Delete comment</button>
                     </form>
                 }
             </div>

@@ -100,7 +100,12 @@ a { text-decoration: none; }
 .kt-nav .nav-link.active { color: var(--kt-primary); background: var(--kt-primary-soft); }
 .kt-nav .navbar-collapse { gap: .6rem; }
 
-.kt-nav-search { position: relative; flex: 0 1 280px; }
+/* keep the menu on one line, the search box gets smaller instead */
+.kt-nav .nav-link, .kt-btn-ask { white-space: nowrap; }
+.kt-btn-ask { flex-shrink: 0; }
+.kt-nav-search { position: relative; flex: 0 1 280px; min-width: 0; }
+/* admins have an extra tab, so there's no room for the search box on small laptops */
+@media (min-width: 992px) and (max-width: 1199.98px) { .kt-nav-search.for-admin { display: none; } }
 .kt-nav-search i { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--kt-muted); }
 .kt-nav-search input {
   width: 100%; border: 1px solid var(--kt-line); background: var(--kt-bg);
@@ -345,6 +350,10 @@ a.kt-pill:hover { background: #cdeee9; }
 .kt-status { font-size: .75rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
 .kt-status.Pending { background: var(--kt-accent-soft); color: #92400e; }
 .kt-status.Accepted { background: var(--kt-success-soft); color: var(--kt-success); }
+.kt-status.Completed { background: var(--kt-primary-soft); color: var(--kt-primary-dark); }
+.kt-status.Cancelled { background: var(--kt-line); color: var(--kt-muted); }
+.kt-list-item.kt-user-row { display: flex; align-items: center; gap: .85rem; }
+.kt-session-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .kt-status.Expired { background: var(--kt-line); color: var(--kt-muted); }
 .kt-status.Declined { background: var(--kt-danger-soft); color: var(--kt-danger); }
 
@@ -378,11 +387,12 @@ a.kt-pill:hover { background: #cdeee9; }
 .kt-profile-info { flex: 1; min-width: 0; padding-top: .85rem; }
 .kt-profile-info h1 { overflow-wrap: anywhere; line-height: 1.35; }
 .kt-profile-info h1 .kt-rank, .kt-profile-info h1 .kt-mod-badge { white-space: nowrap; }
-.kt-profile-actions { display: flex; flex-wrap: wrap; gap: .5rem; padding-top: .85rem; flex-shrink: 0; }
+.kt-profile-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding-top: .85rem; max-width: 50%; }
 @media (max-width: 767.98px) {
   /* on phones: avatar, then name, then buttons, stacked */
   .kt-profile-head { flex-direction: column; gap: .5rem; }
   .kt-profile-info, .kt-profile-actions { padding-top: 0; }
+  .kt-profile-actions { max-width: none; justify-content: flex-start; }
 }
 .kt-profile-stats { display: flex; gap: 1.75rem; flex-wrap: wrap; }
 .kt-profile-stats b { display: block; font-size: 1.35rem; color: var(--kt-ink); font-weight: 800; }
@@ -550,11 +560,13 @@ a.kt-list-item:hover strong { color: var(--kt-primary); }
 .kt-cal-event span { margin-left: .2rem; }
 .kt-cal-event.Accepted { background: var(--kt-success-soft); color: var(--kt-success); border-color: var(--kt-success); }
 .kt-cal-event.Pending { background: var(--kt-accent-soft); color: #92400e; border-color: var(--kt-accent); }
+.kt-cal-event.Completed, .kt-cal-event.Expired { background: var(--kt-line); color: var(--kt-text); border-color: var(--kt-muted); }
 .kt-cal-event:hover { filter: brightness(.96); }
 .kt-cal-legend { display: flex; gap: 1rem; margin-top: .75rem; font-size: .8rem; color: var(--kt-muted); }
 .kt-dot-legend { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: .3rem; vertical-align: middle; }
 .kt-dot-legend.Accepted { background: var(--kt-success); }
 .kt-dot-legend.Pending { background: var(--kt-accent); }
+.kt-dot-legend.Completed { background: var(--kt-muted); }
 @media (max-width: 575.98px) {
   .kt-cal-cell { min-height: 58px; padding: .15rem; }
   .kt-cal-event { padding: .1rem .2rem; font-size: .6rem; }

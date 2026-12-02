@@ -34,8 +34,8 @@ public static class LoginCookie
         if (int.TryParse(id, out int userId))
             user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
 
-        // the account is gone (or the id belongs to someone else now), so log them out
-        if (user == null || user.Username != context.Principal?.Identity?.Name)
+        // the account is gone or banned (or the id belongs to someone else now), so log them out
+        if (user == null || user.IsBanned || user.Username != context.Principal?.Identity?.Name)
         {
             context.RejectPrincipal();
             await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

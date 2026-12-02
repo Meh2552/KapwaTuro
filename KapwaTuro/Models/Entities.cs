@@ -77,6 +77,8 @@ public class User
     [MaxLength(20)]
     public string Role { get; set; } = Roles.Student;
 
+    public bool IsBanned { get; set; }   // banned users can't log in
+
     public DateTime JoinedAt { get; set; } = DateTime.Now;
 }
 
@@ -98,6 +100,9 @@ public class Question
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public int Views { get; set; }
+
+    // the asker doesn't want notifications about new answers
+    public bool IsMuted { get; set; }
 
     public int AuthorId { get; set; }
     public User Author { get; set; } = null!;
@@ -193,6 +198,10 @@ public class TutorService
     public double Rating { get; set; }
     public int ReviewCount { get; set; }
     public int SessionsDone { get; set; }
+
+    // deleted services are only hidden so the session history doesn't disappear
+    public bool IsHidden { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     public int TutorId { get; set; }
@@ -205,7 +214,9 @@ public enum RequestStatus
 {
     Pending,
     Accepted,
-    Declined
+    Declined,
+    Completed,  // the tutor marked it as done after it ended
+    Cancelled   // cancelled before it started, or the tutor marked that it didn't happen
 }
 
 public class BookingRequest
@@ -224,9 +235,25 @@ public class BookingRequest
     [NotMapped]
     public DateTime SessionEnd => SessionDate.AddMinutes(DurationMinutes);
 
-    // the tutor never answered and the session time already passed
+    // Expired means nobody did anything in time:
+    // - pending: the tutor never answered and the session time already passed
+    // - accepted: the tutor didn't mark it as completed or cancelled within 7 days after it ended
     [NotMapped]
-    public bool IsExpired => Status == RequestStatus.Pending && SessionDate <= DateTime.Now;
+    public bool IsExpired => (Status == RequestStatus.Pending && SessionDate <= DateTime.Now)
+                             || (Status == RequestStatus.Accepted && SessionEnd.AddDays(7) <= DateTime.Now);
+
+    // can still be edited, rescheduled or cancelled (until it starts)
+    [NotMapped]
+    public bool CanChange => (Status == RequestStatus.Pending || Status == RequestStatus.Accepted)
+                             && SessionDate > DateTime.Now;
+
+    // the tutor can mark it as completed, or as cancelled if it didn't happen (after it ends)
+    [NotMapped]
+    public bool HasEnded => Status == RequestStatus.Accepted && SessionEnd <= DateTime.Now;
+
+    // date + length as text, used to check if the time changed
+    [NotMapped]
+    public string TimeKey => $"{SessionDate:yyyyMMddHHmm}-{DurationMinutes}";
 
     // what we show on the site
     [NotMapped]
@@ -267,7 +294,8 @@ public enum ReportStatus
     Dismissed   // a moderator decided it was fine
 }
 
-// A report about a question or a message. Only one of QuestionId / MessageId is set.
+// A report about a question, an answer, a comment or a message.
+// Only one of QuestionId / AnswerId / CommentId / MessageId is set.
 public class Report
 {
     public int Id { get; set; }
@@ -290,21 +318,47 @@ public class Report
     public int? MessageId { get; set; }
     public Message? Message { get; set; }
 
-    // "Question" or "Message". Saved so we still know what it was after it gets deleted.
+    public int? CommentId { get; set; }
+    public Comment? Comment { get; set; }
+
+    public int? AnswerId { get; set; }
+    public Answer? Answer { get; set; }
+
+    // "Question", "Answer", "Comment" or "Message". Saved so we still know what it was after it gets deleted.
     [MaxLength(10)]
     public string ItemType { get; set; } = "";
 
     // a copy of what was reported, so moderators can still see it if it gets deleted
     [MaxLength(150)]
-    public string SavedTitle { get; set; } = "";     // question title (empty for messages)
+    public string SavedTitle { get; set; } = "";     // question title (for answers and comments: the question it was on)
 
     [MaxLength(2000)]
-    public string SavedText { get; set; } = "";      // question body or message text
+    public string SavedText { get; set; } = "";      // the text of the question, answer, comment or message
 
     [MaxLength(40)]
     public string SavedAuthor { get; set; } = "";    // who wrote it
 
-    // true when the reported question/message is gone
+    // true when the reported question/answer/comment/message is gone
+    // (deleted comments stay in the table, so check IsDeleted too)
     [NotMapped]
-    public bool ItemDeleted => Question == null && Message == null;
+    public bool ItemDeleted => Question == null && Answer == null && Message == null && (Comment == null || Comment.IsDeleted);
+}
+
+// Shown behind the bell in the navbar, ex. "Juan cancelled the session..."
+public class Notification
+{
+    public int Id { get; set; }
+
+    [MaxLength(300)]
+    public string Text { get; set; } = "";
+
+    [MaxLength(200)]
+    public string Link { get; set; } = "";   // the page that opens when you click it
+
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public bool IsRead { get; set; }
+
+    // who gets the notification
+    public int UserId { get; set; }
+    public User User { get; set; } = null!;
 }

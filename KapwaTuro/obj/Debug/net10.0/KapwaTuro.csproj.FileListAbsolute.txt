@@ -22,7 +22,6 @@ D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10
 D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\scopedcss\bundle\KapwaTuro.styles.css
 D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\scopedcss\projectbundle\KapwaTuro.bundle.scp.css
 D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\n4t5ak5xqx-{0}-61n19gt1b8-61n19gt1b8.gz
-D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\iylqgabxho-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\ip9807b980-{0}-bqjiyaj88i-bqjiyaj88i.gz
 D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\1cfhr7h6l5-{0}-c2jlpeoesf-c2jlpeoesf.gz
 D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\g27hn9up2r-{0}-erw9l3u2r3-erw9l3u2r3.gz
@@ -157,5 +156,15 @@ D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10
 D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\KapwaTuro.csproj.Up2Date
 D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\kun5q2ujwm-{0}-fzmzzas4i3-fzmzzas4i3.gz
 D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\KapwaTuro.sourcelink.json
-d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\sa7pkzg9y6-{0}-1sis1i6w9g-1sis1i6w9g.gz
 d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\p7yptrhm1g-{0}-56n16hueq2-56n16hueq2.gz
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\appsettings.Development.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\appsettings.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.staticwebassets.runtime.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.staticwebassets.endpoints.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.exe
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.deps.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.runtimeconfig.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.dll
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.pdb
+d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\sa7pkzg9y6-{0}-9rtquo8e53-9rtquo8e53.gz
+d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\iylqgabxho-{0}-9bdeezljea-9bdeezljea.gz

@@ -77,7 +77,7 @@
             input.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter' && !e.shiftKey) {
                     e.preventDefault();
-                    if (input.value.trim()) input.form.submit();
+                    if (input.value.trim()) input.form.requestSubmit();
                 }
             });
             input.addEventListener('input', function () {

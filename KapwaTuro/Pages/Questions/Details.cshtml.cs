@@ -46,6 +46,15 @@ public class DetailsModel(AppDbContext db) : KtPageModel(db)
         await Db.SaveChangesAsync();
         await Db.AddPointsAsync(CurrentUserId.Value, PointRules.AnswerReward);
 
+        // tell the asker (unless they muted this question)
+        if (!Question.IsMuted)
+        {
+            var answerer = await Db.Users.AsNoTracking().FirstAsync(u => u.Id == CurrentUserId);
+            Db.AddNotification(Question.AuthorId, $"{answerer.Name} answered your question \"{Question.Title}\".",
+                $"/Questions/Details/{id}#answer-{answer.Id}");
+            await Db.SaveChangesAsync();
+        }
+
         Flash($"Answer posted! You earned +{PointRules.AnswerReward} points.");
         return RedirectToAnchor(id, $"answer-{answer.Id}");
     }
@@ -86,12 +95,33 @@ public class DetailsModel(AppDbContext db) : KtPageModel(db)
         if (error is null)
         {
             answer!.IsBest = true;
+            Db.AddNotification(answer.AuthorId,
+                $"Your answer to \"{q!.Title}\" was chosen as the best answer! You earned +{PointRules.BestAnswerReward} points.",
+                $"/Questions/Details/{id}#answer-{answerId}");
             await Db.SaveChangesAsync();
             await Db.AddPointsAsync(answer.AuthorId, PointRules.BestAnswerReward);
         }
 
         Flash(error ?? $"Best answer chosen! The answerer earned +{PointRules.BestAnswerReward} points.", error != null);
         return RedirectToAnchor(id, $"answer-{answerId}");
+    }
+
+    // the asker can turn off (or on) the notifications about new answers
+    public async Task<IActionResult> OnPostToggleMuteAsync(int id)
+    {
+        if (CurrentUserId is null) return RedirectToLogin();
+        var question = await Db.Questions.FirstOrDefaultAsync(q => q.Id == id);
+        if (question is null) return NotFound();
+        if (question.AuthorId != CurrentUserId) return Forbid();
+
+        question.IsMuted = !question.IsMuted;
+        await Db.SaveChangesAsync();
+
+        if (question.IsMuted)
+            Flash("Muted. You won't get notifications about new answers to this question.");
+        else
+            Flash("Unmuted. You'll get notifications about new answers again.");
+        return RedirectToPage(new { id });
     }
 
     // ───────── Comments (nested) ─────────
@@ -137,17 +167,24 @@ public class DetailsModel(AppDbContext db) : KtPageModel(db)
     public async Task<IActionResult> OnPostDeleteCommentAsync(int id, int commentId)
     {
         if (CurrentUserId is null) return RedirectToLogin();
-        var comment = await Db.Comments.FirstOrDefaultAsync(c => c.Id == commentId && c.QuestionId == id);
+        var comment = await Db.Comments.Include(c => c.Question).FirstOrDefaultAsync(c => c.Id == commentId && c.QuestionId == id);
         if (comment is null || comment.IsDeleted) return RedirectToPage(new { id });
 
         var isOwn = comment.AuthorId == CurrentUserId;
         if (!isOwn && !IsModerator) return Forbid();
 
-        // Soft delete: replies underneath stay readable.
-        comment.IsDeleted = true;
-        comment.DeletedByModerator = !isOwn;
-        comment.Body = "";
-        await Db.SaveChangesAsync();
+        if (isOwn)
+        {
+            // Soft delete: replies underneath stay readable.
+            // Reports about it stay open, so you can't hide from a report by deleting your comment.
+            comment.IsDeleted = true;
+            comment.Body = "";
+            await Db.SaveChangesAsync();
+        }
+        else
+        {
+            await Db.DeleteCommentAsModeratorAsync(comment);
+        }
 
         Flash(isOwn ? "Your comment was deleted." : "Comment removed.");
         return RedirectToAnchor(id, $"comment-{commentId}");
@@ -158,15 +195,21 @@ public class DetailsModel(AppDbContext db) : KtPageModel(db)
     public async Task<IActionResult> OnPostDeleteAnswerAsync(int id, int answerId)
     {
         if (!IsModerator) return Forbid();
-        var answer = await Db.Answers.Include(a => a.Votes).FirstOrDefaultAsync(a => a.Id == answerId && a.QuestionId == id);
+        var answer = await Db.Answers.Include(a => a.Votes).Include(a => a.Question).FirstOrDefaultAsync(a => a.Id == answerId && a.QuestionId == id);
         if (answer is null) return RedirectToPage(new { id });
 
         // Take back the points this answer earned.
         int earned = PointsEarned(answer);
 
         await using var tx = await Db.Database.BeginTransactionAsync();
+        await Db.CloseAnswerReportsAsync(Db.Answers.Where(a => a.Id == answerId));
+        await Db.CloseCommentReportsAsync(Db.Comments.Where(c => c.AnswerId == answerId));
         await Db.Comments.Where(c => c.AnswerId == answerId).ExecuteDeleteAsync();
         Db.Answers.Remove(answer); // votes are removed by cascade
+        if (answer.AuthorId != CurrentUserId)
+            Db.AddNotification(answer.AuthorId,
+                $"A moderator deleted your answer to \"{answer.Question.Title}\". The points it earned were taken back.",
+                $"/Questions/Details/{id}");
         await Db.SaveChangesAsync();
         await Db.AddPointsAsync(answer.AuthorId, -earned);
         await tx.CommitAsync();
@@ -191,10 +234,25 @@ public class DetailsModel(AppDbContext db) : KtPageModel(db)
         // (the reports stay in the Closed tab with a saved copy of the question)
         await Db.Reports.Where(r => r.QuestionId == id && r.Status == ReportStatus.Open)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, ReportStatus.Resolved));
+        await Db.CloseAnswerReportsAsync(Db.Answers.Where(a => a.QuestionId == id));
+        await Db.CloseCommentReportsAsync(Db.Comments.Where(c => c.QuestionId == id));
         await Db.Comments.Where(c => c.QuestionId == id).ExecuteDeleteAsync();
         // take back the points the answers earned (same as deleting an answer)
         foreach (var answer in answers)
             await Db.AddPointsAsync(answer.AuthorId, -PointsEarned(answer));
+
+        // tell the asker and everyone who answered (but not the moderator who is deleting it)
+        if (question.AuthorId != CurrentUserId)
+            Db.AddNotification(question.AuthorId, $"A moderator deleted your question \"{question.Title}\".", "/Questions");
+        foreach (var answer in answers)
+        {
+            if (answer.AuthorId != CurrentUserId)
+                Db.AddNotification(answer.AuthorId,
+                    $"A moderator deleted the question \"{question.Title}\" that you answered. The points your answer earned were taken back.",
+                    "/Questions");
+        }
+
+        await Db.ReplaceNotificationLinksAsync($"/Questions/Details/{id}", "/Questions");
         Db.Questions.Remove(question); // answers and their votes are removed by cascade
         await Db.SaveChangesAsync();
         await tx.CommitAsync();

@@ -1,0 +1,76 @@
+@page
+@model KapwaTuro.Pages.Moderation.UsersModel
+@{
+    ViewData["Title"] = "Users";
+    string[] filters = { Roles.Student, Roles.Moderator, Roles.Admin, "Banned" };
+}
+
+<div class="container">
+    <div class="kt-page-head">
+        <h1><i class="bi bi-people"></i> Users</h1>
+        <p>Look up members. Open a profile to change someone's role.</p>
+    </div>
+
+    <form method="get" class="kt-card kt-filter-bar mb-4" role="search">
+        <input class="form-control kt-grow" type="search" name="search" value="@Model.Search" placeholder="Search a name, @@username or school…" aria-label="Search users" />
+        <select class="form-select" name="filter" aria-label="Role">
+            <option value="">Everyone</option>
+            @foreach (var f in filters)
+            {
+                <option value="@f" selected="@(Model.Filter == f)">@f</option>
+            }
+        </select>
+        <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+        <a class="btn btn-link kt-link-btn" href="/Moderation/Users">Reset</a>
+    </form>
+
+    <p class="text-muted small">@Model.MatchCount user@(Model.MatchCount == 1 ? "" : "s") found</p>
+
+    <div class="kt-card">
+        @if (Model.Users.Count == 0)
+        {
+            <div class="kt-empty"><i class="bi bi-person-x"></i>Nobody matches that.</div>
+        }
+        @foreach (var u in Model.Users)
+        {
+            <div class="kt-list-item kt-user-row">
+                @Ui.Avatar(u.Name)
+                <div class="flex-grow-1 min-w-0">
+                    <a asp-page="/Profile" asp-route-name="@u.Username"><strong>@u.Name</strong></a>
+                    @if (u.Role != Roles.Student)
+                    {
+                        <span class="kt-mod-badge">@u.Role</span>
+                    }
+                    @if (u.IsBanned)
+                    {
+                        <span class="kt-deleted-tag">Banned</span>
+                    }
+                    <div class="small text-muted">
+                        @@@u.Username@(string.IsNullOrEmpty(u.School) ? "" : " · " + u.School) · @u.Points points · joined @u.JoinedAt.ToString("MMM d, yyyy")
+                    </div>
+                </div>
+                <partial name="_BanButton" model="u" />
+            </div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="User pages">
+            <ul class="pagination kt-pagination justify-content-center mt-3">
+                <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-search="@Model.Search" asp-route-filter="@Model.Filter">Previous</a>
+                </li>
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                        <a class="page-link" asp-route-pageNumber="@i" asp-route-search="@Model.Search" asp-route-filter="@Model.Filter">@i</a>
+                    </li>
+                }
+                <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-search="@Model.Search" asp-route-filter="@Model.Filter">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>

@@ -1,0 +1,36 @@
+@page
+@model NotificationsModel
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="container">
+    <div class="kt-page-head">
+        <h1>Notifications</h1>
+        <p>Updates about your questions, answers and tutoring sessions.</p>
+    </div>
+
+    <div class="kt-card p-0 overflow-hidden">
+        @if (Model.Items.Count == 0)
+        {
+            <div class="kt-empty">
+                <i class="bi bi-bell"></i>
+                <p class="mb-0">No notifications yet.</p>
+            </div>
+        }
+        @foreach (var n in Model.Items)
+        {
+            <a class="kt-convo @(n.IsRead ? "" : "unread")" href="@n.Link">
+                <i class="bi @(n.Link.StartsWith("/Questions") ? "bi-chat-square-text" : "bi-calendar-event") fs-5"></i>
+                <div class="flex-grow-1 min-w-0">
+                    <div>@n.Text</div>
+                    <small class="text-muted">@Ui.TimeAgo(n.CreatedAt)</small>
+                </div>
+                @if (!n.IsRead)
+                {
+                    <span class="kt-badge static">New</span>
+                }
+            </a>
+        }
+    </div>
+</div>

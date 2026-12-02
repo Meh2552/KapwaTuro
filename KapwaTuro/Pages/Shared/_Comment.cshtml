@@ -34,6 +34,10 @@
                     </form>
                 </details>
             }
+            @if (ctx.CurrentUserId != null && c.AuthorId != ctx.CurrentUserId)
+            {
+                <div><a class="kt-link-danger" asp-page="/Report" asp-route-commentId="@c.Id"><i class="bi bi-flag"></i> Report</a></div>
+            }
             @if (ctx.CanDelete(c))
             {
                 <form method="post" asp-page="/Questions/Details" asp-page-handler="DeleteComment"

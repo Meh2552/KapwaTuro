@@ -10,7 +10,19 @@
             <h1>Find a peer tutor</h1>
             <p>Book one-on-one or group sessions with students who are good at the subject. Many sessions are free!</p>
         </div>
-        <a class="btn btn-primary mt-3 mt-md-0" asp-page="/Tutoring/Create"><i class="bi bi-easel"></i> Offer tutoring</a>
+        <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
+            @if (Model.CurrentUserId != null)
+            {
+                <a class="btn btn-light-soft" asp-page="/Tutoring/Mine">
+                    <i class="bi bi-person-workspace"></i> My tutoring
+                    @if (Model.PendingCount > 0)
+                    {
+                        <span class="badge rounded-pill text-bg-danger ms-1">@Model.PendingCount</span>
+                    }
+                </a>
+            }
+            <a class="btn btn-primary" asp-page="/Tutoring/Create"><i class="bi bi-easel"></i> Offer tutoring</a>
+        </div>
     </div>
 
     <form method="get" class="kt-card kt-filter-bar mb-4" role="search">

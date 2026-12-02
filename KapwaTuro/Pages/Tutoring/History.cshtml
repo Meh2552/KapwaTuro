@@ -1,0 +1,53 @@
+@page
+@model KapwaTuro.Pages.Tutoring.HistoryModel
+@{
+    ViewData["Title"] = "Session history";
+    var showingAll = Model.Show != "student" && Model.Show != "tutor";
+}
+
+<div class="container">
+    <div class="kt-page-head">
+        <h1>Session history</h1>
+        <p>Your past, cancelled and declined tutoring sessions. Upcoming ones are on <a asp-page="/Calendar">your calendar</a>.</p>
+    </div>
+
+    <nav class="kt-tabs mb-3" aria-label="Filter sessions">
+        <a class="@(showingAll ? "active" : "")" href="@Url.Page("/Tutoring/History", new { show = "" })">All</a>
+        <a class="@(Model.Show == "student" ? "active" : "")" asp-page="/Tutoring/History" asp-route-show="student">As student</a>
+        <a class="@(Model.Show == "tutor" ? "active" : "")" asp-page="/Tutoring/History" asp-route-show="tutor">As tutor</a>
+    </nav>
+
+    <div class="kt-card">
+        @if (Model.Sessions.Count == 0)
+        {
+            <div class="kt-empty">
+                <i class="bi bi-clock-history"></i>
+                <p class="mb-0">Nothing here yet.</p>
+            </div>
+        }
+        @foreach (var r in Model.Sessions)
+        {
+            var s = r.TutorService;
+            var isTutor = Model.IAmTutor(r);
+            var other = isTutor ? r.Student : s.Tutor;
+            <div class="kt-list-item">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    @if (s.IsHidden)
+                    {
+                        <span><strong>@s.Title</strong> <span class="text-muted small">(service deleted)</span></span>
+                    }
+                    else
+                    {
+                        <a asp-page="/Tutoring/Details" asp-route-id="@s.Id"><strong>@s.Title</strong></a>
+                    }
+                    <span class="kt-status @r.StatusText">@r.StatusText</span>
+                </div>
+                <div class="small text-muted mt-1">
+                    @(isTutor ? "Student:" : "Tutor:") <a asp-page="/Profile" asp-route-name="@other.Username">@other.Name</a>
+                    · <i class="bi bi-calendar-event"></i> @r.SessionDate.Year · @Ui.SessionTime(r)
+                </div>
+                <partial name="_SessionActions" model="new SessionActions { Request = r, IsTutor = isTutor }" />
+            </div>
+        }
+    </div>
+</div>
