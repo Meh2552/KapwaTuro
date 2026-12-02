@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using KapwaTuro.Data;
+using KapwaTuro.Helpers;
 using KapwaTuro.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -49,16 +50,8 @@ public abstract class KtPageModel : PageModel
     // Saves the user's id, username and role in the login cookie
     protected async Task LogInAsync(User user, bool rememberMe)
     {
-        var claims = new List<Claim>
-        {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Name, user.Username),
-            new Claim(ClaimTypes.Role, user.Role)
-        };
-        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(identity),
+            LoginCookie.MakePrincipal(user),
             new AuthenticationProperties { IsPersistent = rememberMe });
     }
 

@@ -55,7 +55,15 @@ public static class Ui
         return flat.Length <= max ? flat : flat[..max].TrimEnd() + "…";
     }
 
-    public static string Rate(decimal rate) => rate <= 0 ? "Free" : $"₱{rate:0}/hr";
+    // 150 -> "₱150/hr", 99.5 -> "₱99.50/hr"
+    public static string Rate(decimal rate)
+    {
+        if (rate <= 0)
+            return "Free";
+        if (rate % 1 == 0)
+            return $"₱{rate:0}/hr";
+        return $"₱{rate:0.00}/hr";
+    }
 
     // short time for small spaces: "10 AM" or "10:30 AM"
     public static string ShortTime(DateTime t)

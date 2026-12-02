@@ -92,6 +92,7 @@ public class ReportModel : KtPageModel
 
         if (QuestionId != null)
         {
+            MessageId = null; // only one thing can be reported at a time
             ReportedQuestion = await Db.Questions.AsNoTracking()
                 .Include(q => q.Author)
                 .FirstOrDefaultAsync(q => q.Id == QuestionId);
@@ -102,11 +103,12 @@ public class ReportModel : KtPageModel
         }
         else if (MessageId != null)
         {
+            // you can only report messages that were sent to you
+            // (don't load other people's messages, GoBack() would show who sent them)
             ReportedMessage = await Db.Messages.AsNoTracking()
                 .Include(m => m.Sender)
-                .FirstOrDefaultAsync(m => m.Id == MessageId);
-            // you can only report messages that were sent to you
-            if (ReportedMessage == null || ReportedMessage.RecipientId != me)
+                .FirstOrDefaultAsync(m => m.Id == MessageId && m.RecipientId == me);
+            if (ReportedMessage == null)
                 return "You can only report messages that were sent to you.";
         }
         else

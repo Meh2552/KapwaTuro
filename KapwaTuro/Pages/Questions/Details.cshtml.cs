@@ -162,9 +162,7 @@ public class DetailsModel(AppDbContext db) : KtPageModel(db)
         if (answer is null) return RedirectToPage(new { id });
 
         // Take back the points this answer earned.
-        var earned = PointRules.AnswerReward
-                     + answer.Votes.Count * PointRules.HelpfulVoteReward
-                     + (answer.IsBest ? PointRules.BestAnswerReward : 0);
+        int earned = PointsEarned(answer);
 
         await using var tx = await Db.Database.BeginTransactionAsync();
         await Db.Comments.Where(c => c.AnswerId == answerId).ExecuteDeleteAsync();
@@ -180,8 +178,13 @@ public class DetailsModel(AppDbContext db) : KtPageModel(db)
     public async Task<IActionResult> OnPostDeleteQuestionAsync(int id)
     {
         if (!IsModerator) return Forbid();
-        var question = await Db.Questions.FirstOrDefaultAsync(q => q.Id == id);
+        var question = await Db.Questions
+            .Include(q => q.Answers).ThenInclude(a => a.Votes)
+            .FirstOrDefaultAsync(q => q.Id == id);
         if (question is null) return RedirectToPage("/Questions/Index");
+
+        // remember what to take back before the answers are deleted
+        var answers = question.Answers.ToList();
 
         await using var tx = await Db.Database.BeginTransactionAsync();
         // deleting the question takes care of its open reports, so close them
@@ -189,6 +192,9 @@ public class DetailsModel(AppDbContext db) : KtPageModel(db)
         await Db.Reports.Where(r => r.QuestionId == id && r.Status == ReportStatus.Open)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, ReportStatus.Resolved));
         await Db.Comments.Where(c => c.QuestionId == id).ExecuteDeleteAsync();
+        // take back the points the answers earned (same as deleting an answer)
+        foreach (var answer in answers)
+            await Db.AddPointsAsync(answer.AuthorId, -PointsEarned(answer));
         Db.Questions.Remove(question); // answers and their votes are removed by cascade
         await Db.SaveChangesAsync();
         await tx.CommitAsync();
@@ -198,6 +204,15 @@ public class DetailsModel(AppDbContext db) : KtPageModel(db)
     }
 
     // ───────── Helpers ─────────
+
+    // all the points an answer gave its author
+    private static int PointsEarned(Answer answer)
+    {
+        int points = PointRules.AnswerReward + answer.Votes.Count * PointRules.HelpfulVoteReward;
+        if (answer.IsBest)
+            points += PointRules.BestAnswerReward;
+        return points;
+    }
 
     private IActionResult RedirectToAnchor(int id, string anchor) =>
         Redirect($"{Url.Page("/Questions/Details", new { id })}#{anchor}");

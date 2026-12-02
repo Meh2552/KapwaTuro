@@ -345,6 +345,7 @@ a.kt-pill:hover { background: #cdeee9; }
 .kt-status { font-size: .75rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
 .kt-status.Pending { background: var(--kt-accent-soft); color: #92400e; }
 .kt-status.Accepted { background: var(--kt-success-soft); color: var(--kt-success); }
+.kt-status.Expired { background: var(--kt-line); color: var(--kt-muted); }
 .kt-status.Declined { background: var(--kt-danger-soft); color: var(--kt-danger); }
 
 /* ─── Auth ─── */

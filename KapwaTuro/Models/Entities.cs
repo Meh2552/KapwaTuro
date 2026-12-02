@@ -224,6 +224,14 @@ public class BookingRequest
     [NotMapped]
     public DateTime SessionEnd => SessionDate.AddMinutes(DurationMinutes);
 
+    // the tutor never answered and the session time already passed
+    [NotMapped]
+    public bool IsExpired => Status == RequestStatus.Pending && SessionDate <= DateTime.Now;
+
+    // what we show on the site
+    [NotMapped]
+    public string StatusText => IsExpired ? "Expired" : Status.ToString();
+
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public RequestStatus Status { get; set; } = RequestStatus.Pending;
 

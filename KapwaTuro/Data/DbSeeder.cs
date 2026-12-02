@@ -12,7 +12,8 @@ public static class DbSeeder
 
     public static async Task SeedAsync(AppDbContext db)
     {
-        await db.Database.MigrateAsync();
+        // makes the database and tables from the classes in Entities.cs (only if the database doesn't exist yet)
+        await db.Database.EnsureCreatedAsync();
 
         var hasher = new PasswordHasher<User>();
 

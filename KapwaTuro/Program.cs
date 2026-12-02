@@ -1,4 +1,5 @@
 using KapwaTuro.Data;
+using KapwaTuro.Helpers;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.AccessDeniedPath = "/Account/AccessDenied";
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
         options.SlidingExpiration = true;
+        // check that the account still exists and its role is up to date
+        options.Events.OnValidatePrincipal = LoginCookie.CheckAsync;
     });
 
 builder.Services.AddRazorPages(options =>
@@ -43,6 +46,9 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error");
     app.UseHsts();
 }
+
+// show our own page instead of a blank one for things like 404
+app.UseStatusCodePagesWithReExecute("/Oops", "?code={0}");
 
 app.UseHttpsRedirection();
 

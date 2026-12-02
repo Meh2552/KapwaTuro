@@ -68,7 +68,7 @@ public class ProfileModel : KtPageModel
     }
 
     // Admins can make other users moderators (or remove it).
-    // The change shows up the next time that user logs in.
+    // The change works right away (see Helpers/LoginCookie.cs).
     public async Task<IActionResult> OnPostToggleModeratorAsync(string name)
     {
         if (!IsAdmin)
@@ -120,7 +120,7 @@ public class ProfileModel : KtPageModel
         user.Role = Roles.Admin;
         await Db.SaveChangesAsync();
 
-        Flash($"{user.Name} is now an admin. They'll get admin access the next time they log in.");
+        Flash($"{user.Name} is now an admin.");
         return RedirectToPage(new { name });
     }
 }

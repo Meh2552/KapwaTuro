@@ -160,10 +160,10 @@
                         {
                             <div class="col-md-6 col-lg-4">
                                 <partial name="_ServiceCard" model="s" />
-                                @if (Model.IsMe && s.Requests.Any(r => r.Status == RequestStatus.Pending))
+                                @if (Model.IsMe && s.Requests.Any(r => r.Status == RequestStatus.Pending && !r.IsExpired))
                                 {
                                     <div class="small mt-2 text-warning-emphasis fw-semibold">
-                                        <i class="bi bi-bell-fill"></i> @s.Requests.Count(r => r.Status == RequestStatus.Pending) pending request(s)
+                                        <i class="bi bi-bell-fill"></i> @s.Requests.Count(r => r.Status == RequestStatus.Pending && !r.IsExpired) pending request(s)
                                     </div>
                                 }
                             </div>
@@ -188,7 +188,7 @@
                         <a class="kt-list-item" asp-page="/Tutoring/Details" asp-route-id="@s.Id">
                             <div class="d-flex justify-content-between gap-3 align-items-center">
                                 <strong>@s.Title</strong>
-                                <span class="kt-status @r.Status">@r.Status</span>
+                                <span class="kt-status @r.StatusText">@r.StatusText</span>
                             </div>
                             <div class="small text-muted mt-1">with @s.Tutor.Name · <i class="bi bi-calendar-event"></i> @Ui.SessionTime(r) · sent @Ui.TimeAgo(r.CreatedAt)</div>
                         </a>

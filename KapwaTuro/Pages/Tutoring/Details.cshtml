@@ -59,11 +59,11 @@
                                 @Ui.Avatar(r.Student.Name, "sm")
                                 <a class="fw-semibold text-dark" asp-page="/Profile" asp-route-name="@r.Student.Username">@r.Student.Name</a>
                                 <span class="text-muted small">· @Ui.TimeAgo(r.CreatedAt)</span>
-                                <span class="kt-status @r.Status ms-auto">@r.Status</span>
+                                <span class="kt-status @r.StatusText ms-auto">@r.StatusText</span>
                             </div>
                             <div class="kt-body small mb-2">@r.Message</div>
                             <div class="small text-muted"><i class="bi bi-calendar-event"></i> Session: <b>@Ui.SessionTime(r)</b></div>
-                            @if (r.Status == RequestStatus.Pending)
+                            @if (r.Status == RequestStatus.Pending && !r.IsExpired)
                             {
                                 <div class="d-flex gap-2 mt-3">
                                     <form method="post" asp-page-handler="Respond" asp-route-id="@s.Id" asp-route-requestId="@r.Id" asp-route-accept="true">
@@ -107,7 +107,7 @@
                 {
                     <div class="kt-callout info"><i class="bi bi-person-badge"></i> This is your tutoring service. Booking requests show up on this page.</div>
                 }
-                else if (myRequest is not null && myRequest.Status == RequestStatus.Pending)
+                else if (myRequest is not null && myRequest.Status == RequestStatus.Pending && !myRequest.IsExpired)
                 {
                     <div class="kt-callout">
                         <i class="bi bi-hourglass-split"></i> <b>Request sent</b> @Ui.TimeAgo(myRequest.CreatedAt).<br />
@@ -120,7 +120,7 @@
                     @if (myRequest is not null)
                     {
                         <div class="kt-callout @(myRequest.Status == RequestStatus.Accepted ? "info" : "") mb-3">
-                            Your last request was <span class="kt-status @myRequest.Status">@myRequest.Status</span>
+                            Your last request: <span class="kt-status @myRequest.StatusText">@myRequest.StatusText</span>
                         </div>
                     }
                     <form method="post" asp-page-handler="Request" asp-route-id="@s.Id" id="booking-form">
@@ -162,7 +162,7 @@
                                  data-end-hour="@SessionHours.EndHour"
                                  data-step="@SessionHours.MinuteStep"
                                  data-days="@SessionHours.DaysAhead"
-                                 data-rate="@s.Rate.ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
+                                 data-rate="@s.Rate.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)">
                                 <div class="kt-picker-head">
                                     <button type="button" class="kt-picker-nav" data-prev aria-label="Previous month"><i class="bi bi-chevron-left"></i></button>
                                     <b data-title></b>
@@ -188,7 +188,7 @@
                             <input type="hidden" name="Booking.SessionDate" id="booking-date"
                                    value="@(Model.Booking.SessionDate?.ToString("yyyy-MM-ddTHH:mm"))" />
                             <span asp-validation-for="Booking.SessionDate" class="field-validation-error" id="booking-date-error"></span>
-                            <div class="form-text">Grey blocks on the timeline are times the tutor is already booked. Sessions run between 8 AM and 8 PM.</div>
+                            <div class="form-text">Grey blocks on the timeline are times the tutor is already booked. Sessions run between 8 AM and 8 PM. The tutor is usually free: <b>@s.Availability</b>.</div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100"><i class="bi bi-calendar-plus"></i> Request a session</button>
                     </form>

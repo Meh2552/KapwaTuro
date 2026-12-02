@@ -316,7 +316,7 @@
         text += ' (' + durationLabel(length) + ')';
         if (rate > 0) {
             var total = Math.round(rate * length / 60 * 100) / 100; // round to centavos
-            text += ' · Total ₱' + total;
+            text += ' · Total ₱' + (total % 1 === 0 ? total : total.toFixed(2));
         }
         chosen.innerHTML = '<i class="bi bi-calendar-check"></i> ';
         chosen.appendChild(document.createTextNode(text));
@@ -387,6 +387,13 @@
             }
         });
     }
+
+    // The validation plugin gives an error on time boxes with a "step", so tell it to skip ours.
+    // (we already check the time ourselves in problemWith)
+    $(function () {
+        var validator = $('#booking-form').data('validator');
+        if (validator) validator.settings.ignore = ':hidden, #start-time';
+    });
 
     lengthChanged(); // also draws the calendar and the time picker
 })();

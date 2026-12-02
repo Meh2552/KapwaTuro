@@ -20,7 +20,7 @@ public class CalendarModel : KtPageModel
     public DateTime GridStart { get; private set; }   // the Sunday the calendar starts on
     public int Weeks { get; private set; }            // how many rows the calendar has
 
-    // all sessions that show up on the calendar (pending and accepted, not declined)
+    // all sessions that show up on the calendar (pending and accepted, not declined or expired)
     public List<BookingRequest> Sessions { get; private set; } = new List<BookingRequest>();
     public List<BookingRequest> Upcoming { get; private set; } = new List<BookingRequest>();
 
@@ -63,7 +63,8 @@ public class CalendarModel : KtPageModel
             .Include(r => r.Student)
             .Include(r => r.TutorService).ThenInclude(s => s.Tutor)
             .Where(r => (r.StudentId == me || r.TutorService.TutorId == me)
-                        && r.Status != RequestStatus.Declined);
+                        && r.Status != RequestStatus.Declined
+                        && (r.Status == RequestStatus.Accepted || r.SessionDate > DateTime.Now));
     }
 
     public List<BookingRequest> SessionsOn(DateTime day)

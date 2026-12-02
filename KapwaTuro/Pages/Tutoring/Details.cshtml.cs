@@ -55,7 +55,7 @@ public class DetailsModel : KtPageModel
 
         if (IsOwner)
             ModelState.AddModelError(string.Empty, "You can't book your own tutoring service.");
-        else if (MyRequest != null && MyRequest.Status == RequestStatus.Pending)
+        else if (MyRequest != null && MyRequest.Status == RequestStatus.Pending && !MyRequest.IsExpired)
             ModelState.AddModelError(string.Empty, "You already have a pending request for this service.");
 
         // check the date and time from the calendar
@@ -145,6 +145,8 @@ public class DetailsModel : KtPageModel
             error = "Only the tutor can respond to requests.";
         else if (request.Status != RequestStatus.Pending)
             error = "You already responded to this request.";
+        else if (request.IsExpired)
+            error = "This request expired because the session time already passed.";
 
         if (error != null)
         {
