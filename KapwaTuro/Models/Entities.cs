@@ -195,8 +195,10 @@ public class TutorService
     [MaxLength(100)]
     public string Availability { get; set; } = "";
 
+    // worked out from the Reviews table every time a review changes (see UpdateRatingAsync)
     public double Rating { get; set; }
     public int ReviewCount { get; set; }
+
     public int SessionsDone { get; set; }
 
     // deleted services are only hidden so the session history doesn't disappear
@@ -208,6 +210,27 @@ public class TutorService
     public User Tutor { get; set; } = null!;
 
     public List<BookingRequest> Requests { get; set; } = new List<BookingRequest>();
+    public List<Review> Reviews { get; set; } = new List<Review>();
+}
+
+// A student's rating of a tutoring service. One per student per service, and they can edit it.
+// You need at least 1 completed session in the service to leave one.
+public class Review
+{
+    public int Id { get; set; }
+    public int Stars { get; set; }   // 1 to 5
+
+    [MaxLength(1000)]
+    public string Comment { get; set; } = "";   // optional
+
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime? EditedAt { get; set; }   // null = never edited
+
+    public int TutorServiceId { get; set; }
+    public TutorService TutorService { get; set; } = null!;
+
+    public int StudentId { get; set; }
+    public User Student { get; set; } = null!;
 }
 
 public enum RequestStatus
@@ -294,8 +317,8 @@ public enum ReportStatus
     Dismissed   // a moderator decided it was fine
 }
 
-// A report about a question, an answer, a comment or a message.
-// Only one of QuestionId / AnswerId / CommentId / MessageId is set.
+// A report about a question, an answer, a comment, a message or a review.
+// Only one of QuestionId / AnswerId / CommentId / MessageId / ReviewId is set.
 public class Report
 {
     public int Id { get; set; }
@@ -324,7 +347,10 @@ public class Report
     public int? AnswerId { get; set; }
     public Answer? Answer { get; set; }
 
-    // "Question", "Answer", "Comment" or "Message". Saved so we still know what it was after it gets deleted.
+    public int? ReviewId { get; set; }
+    public Review? Review { get; set; }
+
+    // "Question", "Answer", "Comment", "Message" or "Review". Saved so we still know what it was after it gets deleted.
     [MaxLength(10)]
     public string ItemType { get; set; } = "";
 
@@ -341,7 +367,7 @@ public class Report
     // true when the reported question/answer/comment/message is gone
     // (deleted comments stay in the table, so check IsDeleted too)
     [NotMapped]
-    public bool ItemDeleted => Question == null && Answer == null && Message == null && (Comment == null || Comment.IsDeleted);
+    public bool ItemDeleted => Question == null && Answer == null && Message == null && Review == null && (Comment == null || Comment.IsDeleted);
 }
 
 // Shown behind the bell in the navbar, ex. "Juan cancelled the session..."

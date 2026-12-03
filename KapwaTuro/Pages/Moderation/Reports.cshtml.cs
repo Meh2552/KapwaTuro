@@ -32,6 +32,8 @@ public class ReportsModel : KtPageModel
             .Include(r => r.Question).ThenInclude(q => q!.Author)
             .Include(r => r.Message).ThenInclude(m => m!.Sender)
             .Include(r => r.Message).ThenInclude(m => m!.Recipient)
+            .Include(r => r.Review).ThenInclude(x => x!.Student)
+            .Include(r => r.Review).ThenInclude(x => x!.TutorService)
             .Include(r => r.Answer).ThenInclude(a => a!.Author)
             .Include(r => r.Answer).ThenInclude(a => a!.Question)
             .Include(r => r.Comment).ThenInclude(c => c!.Author)
@@ -142,6 +144,26 @@ public class ReportsModel : KtPageModel
 
         await Db.DeleteCommentAsModeratorAsync(report.Comment);
         Flash("The comment was deleted. The report was moved to the Closed tab.");
+        return RedirectToPage(new { Show });
+    }
+
+    // deletes a reported review. The report stays (in the Closed tab) with a saved copy.
+    public async Task<IActionResult> OnPostDeleteReviewAsync(int id)
+    {
+        if (!IsModerator)
+            return Forbid();
+
+        var report = await Db.Reports
+            .Include(r => r.Review).ThenInclude(x => x!.TutorService)
+            .FirstOrDefaultAsync(r => r.Id == id);
+        if (report == null || report.Review == null)
+        {
+            Flash("That review doesn't exist anymore.", true);
+            return RedirectToPage(new { Show });
+        }
+
+        await Db.DeleteReviewAsModeratorAsync(report.Review);
+        Flash("The review was deleted. The report was moved to the Closed tab.");
         return RedirectToPage(new { Show });
     }
 }

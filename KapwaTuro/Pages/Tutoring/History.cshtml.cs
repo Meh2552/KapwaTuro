@@ -17,6 +17,7 @@ public class HistoryModel : KtPageModel
     [BindProperty(SupportsGet = true)] public string? Show { get; set; }
 
     public List<BookingRequest> Sessions { get; private set; } = new List<BookingRequest>();
+    public List<int> ReviewedServiceIds { get; private set; } = new List<int>();   // services I already reviewed
 
     public async Task OnGetAsync()
     {
@@ -39,6 +40,7 @@ public class HistoryModel : KtPageModel
 
         // newest first, only the latest 100
         Sessions = await query.OrderByDescending(r => r.SessionDate).Take(100).ToListAsync();
+        ReviewedServiceIds = await Db.Reviews.Where(r => r.StudentId == me).Select(r => r.TutorServiceId).ToListAsync();
     }
 
     public bool IAmTutor(BookingRequest r)

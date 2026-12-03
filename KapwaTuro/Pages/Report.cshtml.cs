@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace KapwaTuro.Pages;
 
 // Page for reporting a question (/Report?questionId=5), a message (/Report?messageId=7)
-// a comment (/Report?commentId=9) or an answer (/Report?answerId=3).
+// a comment (/Report?commentId=9), an answer (/Report?answerId=3) or a review (/Report?reviewId=2).
 // You have to be logged in (see Program.cs).
 public class ReportModel : KtPageModel
 {
@@ -19,6 +19,7 @@ public class ReportModel : KtPageModel
     [BindProperty(SupportsGet = true)] public int? MessageId { get; set; }
     [BindProperty(SupportsGet = true)] public int? CommentId { get; set; }
     [BindProperty(SupportsGet = true)] public int? AnswerId { get; set; }
+    [BindProperty(SupportsGet = true)] public int? ReviewId { get; set; }
 
     [BindProperty]
     [Required(ErrorMessage = "Pick a reason.")]
@@ -33,6 +34,7 @@ public class ReportModel : KtPageModel
     public Message? ReportedMessage { get; private set; }
     public Comment? ReportedComment { get; private set; }
     public Answer? ReportedAnswer { get; private set; }
+    public Review? ReportedReview { get; private set; }
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -66,6 +68,7 @@ public class ReportModel : KtPageModel
             MessageId = ReportedMessage?.Id,
             CommentId = ReportedComment?.Id,
             AnswerId = ReportedAnswer?.Id,
+            ReviewId = ReportedReview?.Id,
             Reason = Reason,
             Details = Details?.Trim() ?? ""
         };
@@ -98,6 +101,13 @@ public class ReportModel : KtPageModel
             report.SavedText = Cut(ReportedAnswer.Body, 2000);
             report.SavedAuthor = ReportedAnswer.Author.Name;
         }
+        else if (ReportedReview != null)
+        {
+            report.ItemType = "Review";
+            report.SavedTitle = ReportedReview.TutorService.Title;
+            report.SavedText = $"{ReportedReview.Stars} out of 5 stars. {ReportedReview.Comment}";
+            report.SavedAuthor = ReportedReview.Student.Name;
+        }
 
         Db.Reports.Add(report);
         await Db.SaveChangesAsync();
@@ -106,7 +116,7 @@ public class ReportModel : KtPageModel
         return GoBack();
     }
 
-    // Finds the question, message, comment or answer. Returns an error message if it can't be reported.
+    // Finds the question, message, comment, answer or review. Returns an error message if it can't be reported.
     private async Task<string?> LoadAsync()
     {
         int me = CurrentUserId!.Value;
@@ -116,6 +126,7 @@ public class ReportModel : KtPageModel
             MessageId = null; // only one thing can be reported at a time
             CommentId = null;
             AnswerId = null;
+            ReviewId = null;
             ReportedQuestion = await Db.Questions.AsNoTracking()
                 .Include(q => q.Author)
                 .FirstOrDefaultAsync(q => q.Id == QuestionId);
@@ -128,6 +139,7 @@ public class ReportModel : KtPageModel
         {
             CommentId = null;
             AnswerId = null;
+            ReviewId = null;
             // you can only report messages that were sent to you
             // (don't load other people's messages, GoBack() would show who sent them)
             ReportedMessage = await Db.Messages.AsNoTracking()
@@ -139,6 +151,7 @@ public class ReportModel : KtPageModel
         else if (CommentId != null)
         {
             AnswerId = null;
+            ReviewId = null;
             ReportedComment = await Db.Comments.AsNoTracking()
                 .Include(c => c.Author)
                 .Include(c => c.Question)
@@ -150,6 +163,7 @@ public class ReportModel : KtPageModel
         }
         else if (AnswerId != null)
         {
+            ReviewId = null;
             ReportedAnswer = await Db.Answers.AsNoTracking()
                 .Include(a => a.Author)
                 .Include(a => a.Question)
@@ -158,6 +172,17 @@ public class ReportModel : KtPageModel
                 return "That answer doesn't exist anymore.";
             if (ReportedAnswer.AuthorId == me)
                 return "You can't report your own answer.";
+        }
+        else if (ReviewId != null)
+        {
+            ReportedReview = await Db.Reviews.AsNoTracking()
+                .Include(r => r.Student)
+                .Include(r => r.TutorService)
+                .FirstOrDefaultAsync(r => r.Id == ReviewId && !r.TutorService.IsHidden);
+            if (ReportedReview == null)
+                return "That review doesn't exist anymore.";
+            if (ReportedReview.StudentId == me)
+                return "You can't report your own review.";
         }
         else
         {
@@ -171,7 +196,8 @@ public class ReportModel : KtPageModel
             r.QuestionId == QuestionId &&
             r.MessageId == MessageId &&
             r.CommentId == CommentId &&
-            r.AnswerId == AnswerId);
+            r.AnswerId == AnswerId &&
+            r.ReviewId == ReviewId);
         if (alreadyReported)
             return "You already reported this. A moderator will look at it soon.";
 
@@ -195,6 +221,8 @@ public class ReportModel : KtPageModel
             return LocalRedirect($"/Questions/Details/{ReportedComment.QuestionId}#comment-{ReportedComment.Id}");
         if (ReportedAnswer != null)
             return LocalRedirect($"/Questions/Details/{ReportedAnswer.QuestionId}#answer-{ReportedAnswer.Id}");
+        if (ReportedReview != null)
+            return LocalRedirect($"/Tutoring/Details/{ReportedReview.TutorServiceId}#review-{ReportedReview.Id}");
         return RedirectToPage("/Index");
     }
 }

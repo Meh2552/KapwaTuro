@@ -1,0 +1,59 @@
+@model KapwaTuro.Pages.Tutoring.DetailsModel
+@{
+    // The reviews card on the tutoring service page
+    var mine = Model.MyReview;
+}
+<div class="kt-card mt-4" id="reviews">
+    <h2 class="kt-card-title"><i class="bi bi-star"></i> Reviews (@Model.Reviews.Count)</h2>
+
+    @if (Model.CanReview)
+    {
+        <form method="post" asp-page="/Tutoring/Details" asp-page-handler="SaveReview" asp-route-id="@Model.Service.Id" class="kt-review-form">
+            <b>@(mine == null ? "How were your sessions?" : "Your review")</b>
+            @* the stars are in reverse order so the CSS can color the ones before the picked star *@
+            <div class="kt-star-pick" role="radiogroup" aria-label="Stars">
+                @for (int i = 5; i >= 1; i--)
+                {
+                    <input type="radio" name="stars" id="star-@i" value="@i" required @(mine?.Stars == i ? "checked" : "") />
+                    <label for="star-@i" title="@i out of 5" aria-label="@i out of 5 stars"><i class="bi bi-star-fill"></i></label>
+                }
+            </div>
+            <textarea name="comment" class="form-control" rows="3" maxlength="1000" aria-label="Your review"
+                      placeholder="What was good? What could be better? (optional)">@mine?.Comment</textarea>
+            <button type="submit" class="btn btn-primary btn-sm mt-2">@(mine == null ? "Post review" : "Update review")</button>
+        </form>
+    }
+
+    @if (Model.Reviews.Count == 0)
+    {
+        <p class="text-muted small mb-0">No reviews yet. Students can leave one after a completed session.</p>
+    }
+    @foreach (var r in Model.Reviews)
+    {
+        <div class="kt-list-item" id="review-@r.Id">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                @Ui.Avatar(r.Student.Name, "sm")
+                <a class="kt-author" asp-page="/Profile" asp-route-name="@r.Student.Username">@r.Student.Name</a>
+                @Ui.Stars(r.Stars)
+                <span class="small text-muted">@Ui.TimeAgo(r.CreatedAt)@(r.EditedAt != null ? " · edited" : "")</span>
+            </div>
+            @if (r.Comment != "")
+            {
+                <div class="kt-body small mt-2">@r.Comment</div>
+            }
+            <div class="d-flex gap-3 mt-1">
+                @if (Model.CurrentUserId != null && r.StudentId != Model.CurrentUserId)
+                {
+                    <div><a class="kt-link-danger" asp-page="/Report" asp-route-reviewId="@r.Id"><i class="bi bi-flag"></i> Report</a></div>
+                }
+                @if (r.StudentId == Model.CurrentUserId || Model.IsModerator)
+                {
+                    <form method="post" asp-page="/Tutoring/Details" asp-page-handler="DeleteReview" asp-route-id="@Model.Service.Id" asp-route-reviewId="@r.Id"
+                          onsubmit="return confirm('Delete this review?');">
+                        <button type="submit" class="kt-link-danger"><i class="bi bi-trash3"></i> Delete@(r.StudentId != Model.CurrentUserId ? " (mod)" : "")</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>

@@ -95,6 +95,33 @@ public static class ForumQueries
                 .SetProperty(r => r.AnswerId, (int?)null));
     }
 
+    // Works out the average stars of a service again. Call this after a review was saved or deleted.
+    public static async Task UpdateRatingAsync(this AppDbContext db, int serviceId)
+    {
+        var stars = await db.Reviews.Where(r => r.TutorServiceId == serviceId).Select(r => r.Stars).ToListAsync();
+        int count = stars.Count;
+        double average = 0;
+        if (count > 0)
+            average = stars.Average();
+
+        await db.TutorServices.Where(s => s.Id == serviceId)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.Rating, average)
+                .SetProperty(x => x.ReviewCount, count));
+    }
+
+    // A moderator deletes a review: its reports are closed (with their saved copy) and the student is told.
+    // The review has to be loaded with its TutorService.
+    public static async Task DeleteReviewAsModeratorAsync(this AppDbContext db, Review review)
+    {
+        db.AddNotification(review.StudentId, $"A moderator deleted your review of \"{review.TutorService.Title}\".", "/Tutoring/History");
+        await db.Reports.Where(r => r.ReviewId == review.Id && r.Status == ReportStatus.Open)
+            .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, ReportStatus.Resolved));
+        db.Reviews.Remove(review);
+        await db.SaveChangesAsync();
+        await db.UpdateRatingAsync(review.TutorServiceId);
+    }
+
     // Adds points to a user (use a negative number to remove). Points can't go below 0.
     public static Task AddPointsAsync(this AppDbContext db, int userId, int amount)
     {

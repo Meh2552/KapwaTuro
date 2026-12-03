@@ -113,7 +113,7 @@ public class SessionModel : KtPageModel
 
         request.Status = RequestStatus.Completed;
         request.TutorService.SessionsDone++;
-        TellStudent(request, "marked your session as completed");
+        TellStudent(request, "marked your session as completed. You can rate it now");
         await Db.SaveChangesAsync();
         return GoBack("Session completed. Good job!");
     }
@@ -138,6 +138,8 @@ public class SessionModel : KtPageModel
         string link = "/Tutoring/History";
         if (request.Status == RequestStatus.Accepted)
             link = $"/Tutoring/Details/{request.TutorServiceId}";
+        else if (request.Status == RequestStatus.Completed && !request.TutorService.IsHidden)
+            link = $"/Tutoring/Details/{request.TutorServiceId}#reviews";
 
         Db.AddNotification(request.StudentId,
             $"{request.TutorService.Tutor.Name} {what}: \"{request.TutorService.Title}\" on {Ui.SessionTime(request)}.", link);

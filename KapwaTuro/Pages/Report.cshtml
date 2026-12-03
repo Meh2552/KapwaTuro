@@ -6,6 +6,7 @@
     if (Model.ReportedQuestion != null) kind = "question";
     if (Model.ReportedComment != null) kind = "comment";
     if (Model.ReportedAnswer != null) kind = "answer";
+    if (Model.ReportedReview != null) kind = "review";
 }
 
 <div class="container">
@@ -52,6 +53,14 @@
                         <div class="kt-body small">@(a.Body.Length > 300 ? a.Body.Substring(0, 300) + "…" : a.Body)</div>
                     </div>
                 }
+                else if (Model.ReportedReview != null)
+                {
+                    var r = Model.ReportedReview;
+                    <div class="kt-report-preview">
+                        <div class="small text-muted mb-1">Review by <b>@r.Student.Name</b> of "@r.TutorService.Title" · @Ui.Stars(r.Stars)</div>
+                        <div class="kt-body small">@r.Comment</div>
+                    </div>
+                }
             </div>
 
             <div class="kt-card">
@@ -60,6 +69,7 @@
                     <input type="hidden" asp-for="MessageId" />
                     <input type="hidden" asp-for="CommentId" />
                     <input type="hidden" asp-for="AnswerId" />
+                    <input type="hidden" asp-for="ReviewId" />
 
                     <div class="mb-3">
                         <label class="form-label">Why are you reporting this?</label>
@@ -97,6 +107,10 @@
                         else if (Model.ReportedAnswer != null)
                         {
                             <a class="btn btn-light-soft" asp-page="/Questions/Details" asp-route-id="@Model.ReportedAnswer.QuestionId" asp-fragment="answer-@Model.ReportedAnswer.Id">Cancel</a>
+                        }
+                        else if (Model.ReportedReview != null)
+                        {
+                            <a class="btn btn-light-soft" asp-page="/Tutoring/Details" asp-route-id="@Model.ReportedReview.TutorServiceId" asp-fragment="reviews">Cancel</a>
                         }
                     </div>
                 </form>

@@ -29,7 +29,7 @@
                     </div>
                     @if (s.ReviewCount > 0)
                     {
-                        <span class="kt-stars ms-auto"><i class="bi bi-star-fill"></i> @s.Rating.ToString("0.0") <span class="text-muted fw-normal">(@s.ReviewCount reviews)</span></span>
+                        <span class="kt-stars ms-auto"><i class="bi bi-star-fill"></i> @s.Rating.ToString("0.0") <span class="text-muted fw-normal">(@s.ReviewCount @(s.ReviewCount == 1 ? "review" : "reviews"))</span></span>
                     }
                 </div>
 
@@ -43,6 +43,8 @@
                 <h2 class="h5">About this service</h2>
                 <div class="kt-body">@s.Description</div>
             </article>
+
+            <partial name="_Reviews" model="Model" />
 
             @if (Model.IsOwner)
             {

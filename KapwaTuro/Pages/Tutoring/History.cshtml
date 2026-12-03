@@ -47,6 +47,12 @@
                     · <i class="bi bi-calendar-event"></i> @r.SessionDate.Year · @Ui.SessionTime(r)
                 </div>
                 <partial name="_SessionActions" model="new SessionActions { Request = r, IsTutor = isTutor }" />
+                @if (!isTutor && r.Status == RequestStatus.Completed && !s.IsHidden)
+                {
+                    <a class="btn btn-sm btn-light-soft mt-2" asp-page="/Tutoring/Details" asp-route-id="@s.Id" asp-fragment="reviews">
+                        <i class="bi bi-star"></i> @(Model.ReviewedServiceIds.Contains(s.Id) ? "Edit your rating" : "Rate this tutor")
+                    </a>
+                }
             </div>
         }
     </div>

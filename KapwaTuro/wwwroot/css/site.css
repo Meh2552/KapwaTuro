@@ -353,6 +353,16 @@ a.kt-pill:hover { background: #cdeee9; }
 .kt-status.Completed { background: var(--kt-primary-soft); color: var(--kt-primary-dark); }
 .kt-status.Cancelled { background: var(--kt-line); color: var(--kt-muted); }
 .kt-list-item.kt-user-row { display: flex; align-items: center; gap: .85rem; }
+.kt-review-stars { color: var(--kt-accent); font-size: .85rem; white-space: nowrap; }
+.kt-review-form { background: var(--kt-bg); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+.kt-review-form textarea { background: #fff; }
+.kt-star-pick { display: flex; flex-direction: row-reverse; justify-content: flex-end; position: relative; }
+.kt-star-pick input { position: absolute; opacity: 0; left: 0; bottom: 0; width: 1px; height: 1px; }
+.kt-star-pick label { font-size: 1.6rem; line-height: 1; padding: .35rem .2rem; color: #cbd5e1; cursor: pointer; }
+.kt-star-pick input:checked ~ label { color: var(--kt-accent); }
+.kt-star-pick:hover label { color: #cbd5e1; }
+.kt-star-pick label:hover, .kt-star-pick label:hover ~ label { color: var(--kt-accent); }
+.kt-star-pick input:focus-visible + label { outline: 2px solid var(--kt-primary); border-radius: 6px; }
 .kt-session-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .kt-status.Expired { background: var(--kt-line); color: var(--kt-muted); }
 .kt-status.Declined { background: var(--kt-danger-soft); color: var(--kt-danger); }

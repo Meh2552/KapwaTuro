@@ -166,5 +166,5 @@ C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44
 C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.runtimeconfig.json
 C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.dll
 C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.pdb
-d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\sa7pkzg9y6-{0}-9rtquo8e53-9rtquo8e53.gz
 d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\iylqgabxho-{0}-9bdeezljea-9bdeezljea.gz
+d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\sa7pkzg9y6-{0}-0v2v2eqa02-0v2v2eqa02.gz

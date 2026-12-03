@@ -65,6 +65,15 @@ public static class Ui
         return $"₱{rate:0.00}/hr";
     }
 
+    // 4 -> 4 yellow stars and 1 grey star
+    public static IHtmlContent Stars(int stars)
+    {
+        string html = $"<span class=\"kt-review-stars\" role=\"img\" aria-label=\"{stars} out of 5 stars\">";
+        for (int i = 1; i <= 5; i++)
+            html += i <= stars ? "<i class=\"bi bi-star-fill\"></i>" : "<i class=\"bi bi-star\"></i>";
+        return new HtmlString(html + "</span>");
+    }
+
     // short time for small spaces: "10 AM" or "10:30 AM"
     public static string ShortTime(DateTime t)
     {

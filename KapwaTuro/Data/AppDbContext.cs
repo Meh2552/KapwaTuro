@@ -19,6 +19,7 @@ public class AppDbContext : DbContext
     public DbSet<Message> Messages { get; set; }
     public DbSet<Report> Reports { get; set; }
     public DbSet<Notification> Notifications { get; set; }
+    public DbSet<Review> Reviews { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -87,6 +88,14 @@ public class AppDbContext : DbContext
             .HasForeignKey(r => r.CommentId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Report>().HasOne(r => r.Answer).WithMany()
             .HasForeignKey(r => r.AnswerId).OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Report>().HasOne(r => r.Review).WithMany()
+            .HasForeignKey(r => r.ReviewId).OnDelete(DeleteBehavior.SetNull);
+
+        // one review per student per service
+        modelBuilder.Entity<Review>().HasIndex(r => new { r.TutorServiceId, r.StudentId }).IsUnique();
+        modelBuilder.Entity<Review>().HasOne(r => r.Student).WithMany()
+            .HasForeignKey(r => r.StudentId).OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<Report>().HasOne(r => r.Reporter).WithMany()
             .HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.Restrict);
 

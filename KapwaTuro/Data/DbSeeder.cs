@@ -153,36 +153,36 @@ public static class DbSeeder
 
         // ---- Tutoring ----
         TutorService S(User tutor, string title, string desc, string subject, decimal rate, string mode,
-            string availability, double rating, int reviews, int sessions, int daysAgo)
+            string availability, int daysAgo)
         {
             var s = new TutorService
             {
                 Tutor = tutor, Title = title, Description = desc, Subject = subject, Rate = rate, Mode = mode,
-                Availability = availability, Rating = rating, ReviewCount = reviews, SessionsDone = sessions,
+                Availability = availability,
                 CreatedAt = DateTime.Now.AddDays(-daysAgo)
             };
             db.TutorServices.Add(s);
             return s;
         }
 
-        S(maria, "Algebra & Pre-Calculus Coaching",
+        var algebra = S(maria, "Algebra & Pre-Calculus Coaching",
             "Struggling with equations, functions, or trigonometry? I break down every topic into small, easy steps and give you practice problems after each session.\n\nGood for Grade 9–12 students and college freshmen taking College Algebra. I also help with exam reviews (periodical tests, UPCAT math).",
-            "Mathematics", 150, "Online", "Mon–Fri, 6:00–9:00 PM", 4.9, 32, 58, 60);
+            "Mathematics", 150, "Online", "Mon–Fri, 6:00–9:00 PM", 60);
         var python = S(paolo, "Python & Intro Programming for Beginners",
             "Learn programming from zero: variables, loops, functions, lists, and simple projects. We'll code together live so you can ask questions anytime.\n\nI can also help debug your school machine problems (MPs) — but I won't write them for you!",
-            "Computer Science", 200, "Hybrid", "Sat–Sun, 1:00–6:00 PM", 4.8, 21, 34, 40);
-        S(angelica, "Essay Writing & Grammar Clinic",
+            "Computer Science", 200, "Hybrid", "Sat–Sun, 1:00–6:00 PM", 40);
+        var essay = S(angelica, "Essay Writing & Grammar Clinic",
             "Free peer tutoring for anyone who wants to write better essays in English. Bring your draft and we'll work on structure, grammar, and making your ideas clear.",
-            "English", 0, "Online", "Tue & Thu, 4:00–6:00 PM", 4.7, 18, 26, 35);
-        S(mark, "Basic Accounting: FAR Made Simple",
+            "English", 0, "Online", "Tue & Thu, 4:00–6:00 PM", 35);
+        var accounting = S(mark, "Basic Accounting: FAR Made Simple",
             "Journal entries, adjusting entries, financial statements — explained with real-life examples. Perfect for ABM students and first-year accountancy majors.",
-            "Accounting", 180, "In-person", "Sat, 9:00 AM–12:00 NN (Taft area)", 4.6, 12, 15, 20);
-        S(bea, "Biology Reviewer for UPCAT & NMAT",
+            "Accounting", 180, "In-person", "Sat, 9:00 AM–12:00 NN (Taft area)", 20);
+        var biology = S(bea, "Biology Reviewer for UPCAT & NMAT",
             "Focused review sessions covering cell biology, genetics, and human anatomy, with mock exam questions and memory tricks.",
-            "Biology", 120, "Online", "Sun, 1:00–5:00 PM", 4.9, 27, 41, 25);
-        S(juan, "Peer Study Group: General Chemistry",
+            "Biology", 120, "Online", "Sun, 1:00–5:00 PM", 25);
+        var chemistry = S(juan, "Peer Study Group: General Chemistry",
             "Let's study together! A free weekly study group for Gen Chem — stoichiometry, gas laws, and solutions. Everyone's welcome, even if you're just starting.",
-            "Chemistry", 0, "In-person", "Wed, 3:00–5:00 PM (PUP library)", 4.5, 9, 12, 10);
+            "Chemistry", 0, "In-person", "Wed, 3:00–5:00 PM (PUP library)", 10);
 
         python.Requests.Add(new BookingRequest
         {
@@ -191,6 +191,58 @@ public static class DbSeeder
             SessionDate = DateTime.Today.AddDays(3).AddHours(14), // 2 PM, 3 days from now
             CreatedAt = DateTime.Now.AddHours(-5)
         });
+
+        // ---- Sample sessions ----
+        // daysAgo can be negative for a session in the future. stars = 0 means no review.
+        void AddSession(TutorService service, User student, string message, int daysAgo, int hour, int minutes,
+            RequestStatus status, int stars = 0, string review = "")
+        {
+            DateTime date = DateTime.Today.AddDays(-daysAgo).AddHours(hour);
+            service.Requests.Add(new BookingRequest
+            {
+                Student = student,
+                Message = message,
+                SessionDate = date,
+                DurationMinutes = minutes,
+                Status = status,
+                CreatedAt = daysAgo > 0 ? date.AddDays(-3) : DateTime.Now.AddDays(-1)
+            });
+
+            if (status == RequestStatus.Completed)
+                service.SessionsDone++;
+
+            if (stars > 0)
+            {
+                service.Reviews.Add(new Review { Student = student, Stars = stars, Comment = review, CreatedAt = date.AddDays(1) });
+                service.ReviewCount = service.Reviews.Count;
+                service.Rating = service.Reviews.Average(r => r.Stars);
+            }
+        }
+
+        // completed and reviewed
+        AddSession(algebra, juan, "Can you help me with factoring? We have a long quiz next week.", 14, 17, 60, RequestStatus.Completed,
+            5, "Ate Maria is very patient. I finally understand factoring!");
+        AddSession(python, angelica, "I want to learn the basics of Python for my thesis data.", 12, 14, 90, RequestStatus.Completed,
+            4, "Clear examples. I just wish we had more time for exercises.");
+        AddSession(accounting, paolo, "I don't understand adjusting entries at all, please help.", 15, 9, 120, RequestStatus.Completed,
+            5, "He uses real-life examples so it's easy to follow.");
+        AddSession(chemistry, bea, "Can I join the stoichiometry session?", 7, 15, 120, RequestStatus.Completed,
+            3, "Fun group, but we started late.");
+        // completed but not reviewed yet
+        AddSession(algebra, bea, "I need help with trigonometric identities.", 9, 18, 60, RequestStatus.Completed);
+        AddSession(essay, juan, "Can you check my essay about climate change?", 4, 16, 60, RequestStatus.Completed);
+        // cancelled
+        AddSession(algebra, mark, "Review for the college algebra midterms.", 6, 17, 60, RequestStatus.Cancelled);
+        // declined
+        AddSession(essay, paolo, "Can you write my reaction paper for me?", 8, 16, 60, RequestStatus.Declined);
+        // expired: the tutor never answered
+        AddSession(python, mark, "Can we go over lists and dictionaries?", 5, 15, 60, RequestStatus.Pending);
+        // expired: accepted, but not marked within 7 days
+        AddSession(accounting, bea, "Help with journal entries please.", 10, 10, 60, RequestStatus.Accepted);
+        // ended yesterday, waiting for the tutor to mark it
+        AddSession(biology, angelica, "Can we review cell division?", 1, 13, 90, RequestStatus.Accepted);
+        // upcoming
+        AddSession(biology, juan, "I'd like to review genetics for the UPCAT.", -4, 13, 60, RequestStatus.Accepted);
 
         // ---- Messages ----
         db.Messages.AddRange(

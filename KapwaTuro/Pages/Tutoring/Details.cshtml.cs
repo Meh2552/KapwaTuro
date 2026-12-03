@@ -50,6 +50,14 @@ public class DetailsModel : KtPageModel
     // you can only have one request waiting for an answer per service
     public bool HasPendingRequest => MySessions.Any(r => r.Status == RequestStatus.Pending);
 
+    public List<Review> Reviews { get; private set; } = new List<Review>();
+
+    // the logged in student's own review (or null)
+    public Review? MyReview => Reviews.FirstOrDefault(r => r.StudentId == CurrentUserId);
+
+    // students with at least 1 completed session here can leave a review
+    public bool CanReview => Service.Requests.Any(r => r.StudentId == CurrentUserId && r.Status == RequestStatus.Completed);
+
     [BindProperty] public BookingInput Booking { get; set; } = new BookingInput();
 
     public async Task<IActionResult> OnGetAsync(int id)
@@ -102,6 +110,97 @@ public class DetailsModel : KtPageModel
 
         Flash($"Request sent for {Ui.SessionTime(request)}! {Service.Tutor.Name.Split(' ')[0]} will get back to you soon.");
         return RedirectToPage(new { id });
+    }
+
+    // saves a new review, or changes the old one
+    public async Task<IActionResult> OnPostSaveReviewAsync(int id, int stars, string? comment)
+    {
+        if (CurrentUserId == null)
+            return RedirectToLogin();
+        if (!await LoadAsync(id))
+            return NotFound();
+
+        if (!CanReview)
+        {
+            Flash("You can leave a review after you complete a session with this tutor.", true);
+            return RedirectToPage(new { id });
+        }
+
+        comment = comment?.Trim() ?? "";
+        if (stars < 1 || stars > 5)
+        {
+            Flash("Pick 1 to 5 stars.", true);
+            return GoToReviews(id);
+        }
+        if (comment.Length > 1000)
+        {
+            Flash("Reviews can be up to 1,000 characters.", true);
+            return GoToReviews(id);
+        }
+
+        var review = await Db.Reviews.FirstOrDefaultAsync(r => r.TutorServiceId == id && r.StudentId == CurrentUserId);
+        bool tellTutor = review == null || review.Stars != stars; // not when only the comment changed
+        string what = "changed their rating of";
+        if (review == null)
+        {
+            what = "rated";
+            review = new Review { TutorServiceId = id, StudentId = CurrentUserId.Value };
+            Db.Reviews.Add(review);
+            Flash("Thanks! Your review was posted.");
+        }
+        else
+        {
+            review.EditedAt = DateTime.Now;
+            Flash("Your review was updated.");
+        }
+        review.Stars = stars;
+        review.Comment = comment;
+
+        if (tellTutor)
+        {
+            var student = await Db.Users.AsNoTracking().FirstAsync(u => u.Id == CurrentUserId);
+            Db.AddNotification(Service.TutorId, $"{student.Name} {what} \"{Service.Title}\": {stars} out of 5 stars.",
+                $"/Tutoring/Details/{id}#reviews");
+        }
+        await Db.SaveChangesAsync();
+        await Db.UpdateRatingAsync(id);
+        return GoToReviews(id);
+    }
+
+    // students can delete their own review, moderators can delete any
+    public async Task<IActionResult> OnPostDeleteReviewAsync(int id, int reviewId)
+    {
+        if (CurrentUserId == null)
+            return RedirectToLogin();
+
+        var review = await Db.Reviews.Include(r => r.TutorService)
+            .FirstOrDefaultAsync(r => r.Id == reviewId && r.TutorServiceId == id);
+        if (review == null)
+            return GoToReviews(id);
+
+        if (review.StudentId == CurrentUserId)
+        {
+            // reports about it stay open with a saved copy
+            Db.Reviews.Remove(review);
+            await Db.SaveChangesAsync();
+            await Db.UpdateRatingAsync(id);
+            Flash("Your review was deleted.");
+        }
+        else if (IsModerator)
+        {
+            await Db.DeleteReviewAsModeratorAsync(review);
+            Flash("The review was deleted.");
+        }
+        else
+        {
+            return Forbid();
+        }
+        return GoToReviews(id);
+    }
+
+    private IActionResult GoToReviews(int id)
+    {
+        return LocalRedirect($"/Tutoring/Details/{id}#reviews");
     }
 
     // Deleting a service only hides it, so the old sessions stay in the history.
@@ -157,6 +256,12 @@ public class DetailsModel : KtPageModel
 
         Service = s;
         MoreFromTutor = await Db.ServiceCards().Where(x => x.TutorId == s.TutorId && x.Id != id).ToListAsync();
+
+        Reviews = await Db.Reviews.AsNoTracking()
+            .Include(r => r.Student)
+            .Where(r => r.TutorServiceId == id)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToListAsync();
 
         Fields.Booking = Booking;
         Fields.Rate = s.Rate;

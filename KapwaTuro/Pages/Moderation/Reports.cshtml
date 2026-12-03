@@ -7,7 +7,7 @@
 <div class="container">
     <div class="kt-page-head">
         <h1><i class="bi bi-shield-exclamation"></i> Reports</h1>
-        <p>Questions, answers, comments and messages that students reported. Check each one, then resolve or dismiss it.</p>
+        <p>Questions, answers, comments, reviews and messages that students reported. Check each one, then resolve or dismiss it.</p>
     </div>
 
     <nav class="kt-tabs mb-3" aria-label="Report status">
@@ -97,9 +97,28 @@
                     <div class="kt-body small">@(a.Body.Length > 400 ? a.Body.Substring(0, 400) + "…" : a.Body)</div>
                 </div>
             }
+            else if (r.Review != null)
+            {
+                var v = r.Review;
+                <div class="kt-report-preview">
+                    <div class="small text-muted mb-1">
+                        <a asp-page="/Profile" asp-route-name="@v.Student.Username">@v.Student.Name</a> reviewed
+                        @if (v.TutorService.IsHidden)
+                        {
+                            <span>@v.TutorService.Title (service deleted)</span>
+                        }
+                        else
+                        {
+                            <a asp-page="/Tutoring/Details" asp-route-id="@v.TutorServiceId" asp-fragment="review-@v.Id">@v.TutorService.Title</a>
+                        }
+                        · @Ui.Stars(v.Stars)
+                    </div>
+                    <div class="kt-body small">@v.Comment</div>
+                </div>
+            }
             else
             {
-                @* the question/answer/comment/message was deleted, so show the copy we saved when it was reported *@
+                @* the question/answer/comment/message/review was deleted, so show the copy we saved when it was reported *@
                 <div class="kt-report-preview deleted">
                     <div class="small text-muted mb-1">
                         This @r.ItemType.ToLower() was deleted. Saved copy from when it was reported:
@@ -143,6 +162,13 @@
                     <form method="post" asp-page-handler="DeleteMessage" asp-route-id="@r.Id" asp-route-show="@Model.Show"
                           onsubmit="return confirm('Delete this message? The report will move to the Closed tab.');">
                         <button class="btn btn-sm kt-btn-danger" type="submit"><i class="bi bi-trash3"></i> Delete message</button>
+                    </form>
+                }
+                @if (r.Review != null)
+                {
+                    <form method="post" asp-page-handler="DeleteReview" asp-route-id="@r.Id" asp-route-show="@Model.Show"
+                          onsubmit="return confirm('Delete this review? The report will move to the Closed tab.');">
+                        <button class="btn btn-sm kt-btn-danger" type="submit"><i class="bi bi-trash3"></i> Delete review</button>
                     </form>
                 }
                 @if (r.Comment != null && !r.Comment.IsDeleted)

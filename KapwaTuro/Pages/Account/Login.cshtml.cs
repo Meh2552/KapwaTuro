@@ -27,7 +27,8 @@ public class LoginModel : KtPageModel
         if (!ModelState.IsValid)
             return Page();
 
-        var user = await Db.FindByUsernameAsync(Input.Username.Trim());
+        // "@juan" works too, because that's how usernames look on the site
+        var user = await Db.FindByUsernameAsync(Input.Username.Trim().TrimStart('@'));
 
         // check the password against the hash saved in the database
         bool passwordOk = false;
@@ -40,7 +41,7 @@ public class LoginModel : KtPageModel
 
         if (user == null || !passwordOk)
         {
-            ModelState.AddModelError(string.Empty, "Wrong username or password. Please try again.");
+            ModelState.AddModelError(string.Empty, "Wrong username or password. Use your username (like juan), not your display name.");
             return Page();
         }
 
