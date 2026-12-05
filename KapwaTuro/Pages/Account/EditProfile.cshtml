@@ -1,0 +1,58 @@
+@page
+@model KapwaTuro.Pages.Account.EditProfileModel
+@{
+    ViewData["Title"] = "Edit profile";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="kt-page-head">
+                <h1>Edit profile</h1>
+                <p>You log in as <b>@@@Model.Username</b>. Usernames can't be changed.</p>
+            </div>
+
+            <form method="post" asp-page-handler="Profile" class="kt-card">
+                <h2 class="kt-card-title"><i class="bi bi-person"></i> Profile</h2>
+                <div class="mb-3">
+                    <label asp-for="Profile.Name" class="form-label"></label>
+                    <input asp-for="Profile.Name" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="Profile.Name" class="field-validation-error"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Profile.School" class="form-label"></label>
+                    <input asp-for="Profile.School" class="form-control" />
+                    <span asp-validation-for="Profile.School" class="field-validation-error"></span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save profile</button>
+                    <a class="btn btn-link kt-link-btn" asp-page="/Profile">Cancel</a>
+                </div>
+            </form>
+
+            <form method="post" asp-page-handler="Password" class="kt-card">
+                <h2 class="kt-card-title"><i class="bi bi-key"></i> Change password</h2>
+                <div class="mb-3">
+                    <label asp-for="Passwords.Current" class="form-label"></label>
+                    <input asp-for="Passwords.Current" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Passwords.Current" class="field-validation-error"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Passwords.New" class="form-label"></label>
+                    <input asp-for="Passwords.New" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Passwords.New" class="field-validation-error"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Passwords.Confirm" class="form-label"></label>
+                    <input asp-for="Passwords.Confirm" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Passwords.Confirm" class="field-validation-error"></span>
+                </div>
+                <button type="submit" class="btn btn-primary">Change password</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

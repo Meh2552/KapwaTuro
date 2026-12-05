@@ -7,7 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace KapwaTuro.Pages;
 
 // Page for reporting a question (/Report?questionId=5), a message (/Report?messageId=7)
-// a comment (/Report?commentId=9), an answer (/Report?answerId=3) or a review (/Report?reviewId=2).
+// a comment (/Report?commentId=9), an answer (/Report?answerId=3), a review (/Report?reviewId=2)
+// or a tutoring service (/Report?serviceId=4).
 // You have to be logged in (see Program.cs).
 public class ReportModel : KtPageModel
 {
@@ -20,6 +21,7 @@ public class ReportModel : KtPageModel
     [BindProperty(SupportsGet = true)] public int? CommentId { get; set; }
     [BindProperty(SupportsGet = true)] public int? AnswerId { get; set; }
     [BindProperty(SupportsGet = true)] public int? ReviewId { get; set; }
+    [BindProperty(SupportsGet = true)] public int? ServiceId { get; set; }
 
     [BindProperty]
     [Required(ErrorMessage = "Pick a reason.")]
@@ -35,6 +37,7 @@ public class ReportModel : KtPageModel
     public Comment? ReportedComment { get; private set; }
     public Answer? ReportedAnswer { get; private set; }
     public Review? ReportedReview { get; private set; }
+    public TutorService? ReportedService { get; private set; }
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -69,6 +72,7 @@ public class ReportModel : KtPageModel
             CommentId = ReportedComment?.Id,
             AnswerId = ReportedAnswer?.Id,
             ReviewId = ReportedReview?.Id,
+            TutorServiceId = ReportedService?.Id,
             Reason = Reason,
             Details = Details?.Trim() ?? ""
         };
@@ -109,6 +113,14 @@ public class ReportModel : KtPageModel
             report.SavedAuthor = ReportedReview.Student.Name;
         }
 
+        else if (ReportedService != null)
+        {
+            report.ItemType = "Service";
+            report.SavedTitle = ReportedService.Title;
+            report.SavedText = Cut(ReportedService.Description, 2000);
+            report.SavedAuthor = ReportedService.Tutor.Name;
+        }
+
         Db.Reports.Add(report);
         await Db.SaveChangesAsync();
 
@@ -120,6 +132,10 @@ public class ReportModel : KtPageModel
     private async Task<string?> LoadAsync()
     {
         int me = CurrentUserId!.Value;
+
+        // only one thing can be reported at a time, and a service comes last
+        if (QuestionId != null || MessageId != null || CommentId != null || AnswerId != null || ReviewId != null)
+            ServiceId = null;
 
         if (QuestionId != null)
         {
@@ -184,6 +200,16 @@ public class ReportModel : KtPageModel
             if (ReportedReview.StudentId == me)
                 return "You can't report your own review.";
         }
+        else if (ServiceId != null)
+        {
+            ReportedService = await Db.TutorServices.AsNoTracking()
+                .Include(s => s.Tutor)
+                .FirstOrDefaultAsync(s => s.Id == ServiceId && !s.IsHidden);
+            if (ReportedService == null)
+                return "That tutoring service doesn't exist anymore.";
+            if (ReportedService.TutorId == me)
+                return "You can't report your own tutoring service.";
+        }
         else
         {
             return "Nothing to report.";
@@ -197,7 +223,8 @@ public class ReportModel : KtPageModel
             r.MessageId == MessageId &&
             r.CommentId == CommentId &&
             r.AnswerId == AnswerId &&
-            r.ReviewId == ReviewId);
+            r.ReviewId == ReviewId &&
+            r.TutorServiceId == ServiceId);
         if (alreadyReported)
             return "You already reported this. A moderator will look at it soon.";
 
@@ -221,6 +248,8 @@ public class ReportModel : KtPageModel
             return LocalRedirect($"/Questions/Details/{ReportedComment.QuestionId}#comment-{ReportedComment.Id}");
         if (ReportedAnswer != null)
             return LocalRedirect($"/Questions/Details/{ReportedAnswer.QuestionId}#answer-{ReportedAnswer.Id}");
+        if (ReportedService != null)
+            return RedirectToPage("/Tutoring/Details", new { id = ReportedService.Id });
         if (ReportedReview != null)
             return LocalRedirect($"/Tutoring/Details/{ReportedReview.TutorServiceId}#review-{ReportedReview.Id}");
         return RedirectToPage("/Index");

@@ -167,4 +167,13 @@ C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44
 C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.dll
 C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\out\KapwaTuro.pdb
 d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\iylqgabxho-{0}-9bdeezljea-9bdeezljea.gz
-d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\sa7pkzg9y6-{0}-0v2v2eqa02-0v2v2eqa02.gz
+d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\obj\Debug\net10.0\compressed\sa7pkzg9y6-{0}-8qo68n3atr-8qo68n3atr.gz
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\probeout\appsettings.Development.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\probeout\appsettings.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\probeout\KapwaTuro.staticwebassets.runtime.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\probeout\KapwaTuro.staticwebassets.endpoints.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\probeout\KapwaTuro.exe
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\probeout\KapwaTuro.deps.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\probeout\KapwaTuro.runtimeconfig.json
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\probeout\KapwaTuro.dll
+C:\Users\Nathan Pogi\AppData\Local\Temp\claude\7fb5bd035457644a\1f46aff0-7464-44f0-ad34-8f7c0b91e88a\scratchpad\probeout\KapwaTuro.pdb

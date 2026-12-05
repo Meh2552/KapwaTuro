@@ -1,13 +1,13 @@
-@page
+@page "{id:int?}"
 @model KapwaTuro.Pages.Questions.AskModel
 @{
-    ViewData["Title"] = "Ask a question";
+    ViewData["Title"] = Model.Editing ? "Edit question" : "Ask a question";
 }
 
 <div class="container">
     <div class="kt-page-head">
-        <h1>Ask a question</h1>
-        <p>Asking is always free. Be specific and show what you've tried: clear questions get better answers, faster.</p>
+        <h1>@(Model.Editing ? "Edit your question" : "Ask a question")</h1>
+        <p>@(Model.Editing ? "Your question will show \"edited\" after you save. " : "")Asking is always free. Be specific and show what you've tried: clear questions get better answers, faster.</p>
     </div>
 
     <div class="row g-4">
@@ -46,8 +46,16 @@
                 </div>
 
                 <div class="d-flex justify-content-end gap-2">
-                    <a class="btn btn-link kt-link-btn" asp-page="/Questions/Index">Cancel</a>
-                    <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-send"></i> Post question</button>
+                    @if (Model.Editing)
+                    {
+                        <a class="btn btn-link kt-link-btn" asp-page="/Questions/Details" asp-route-id="@Model.Id">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check-lg"></i> Save changes</button>
+                    }
+                    else
+                    {
+                        <a class="btn btn-link kt-link-btn" asp-page="/Questions/Index">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-send"></i> Post question</button>
+                    }
                 </div>
             </form>
         </div>

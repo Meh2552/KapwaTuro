@@ -88,6 +88,9 @@ public class AppDbContext : DbContext
             .HasForeignKey(r => r.CommentId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Report>().HasOne(r => r.Answer).WithMany()
             .HasForeignKey(r => r.AnswerId).OnDelete(DeleteBehavior.Restrict);
+        // services are never really deleted (only hidden), so Restrict is fine
+        modelBuilder.Entity<Report>().HasOne(r => r.TutorService).WithMany()
+            .HasForeignKey(r => r.TutorServiceId).OnDelete(DeleteBehavior.Restrict);
         modelBuilder.Entity<Report>().HasOne(r => r.Review).WithMany()
             .HasForeignKey(r => r.ReviewId).OnDelete(DeleteBehavior.SetNull);
 

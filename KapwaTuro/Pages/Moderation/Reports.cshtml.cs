@@ -32,6 +32,7 @@ public class ReportsModel : KtPageModel
             .Include(r => r.Question).ThenInclude(q => q!.Author)
             .Include(r => r.Message).ThenInclude(m => m!.Sender)
             .Include(r => r.Message).ThenInclude(m => m!.Recipient)
+            .Include(r => r.TutorService).ThenInclude(x => x!.Tutor)
             .Include(r => r.Review).ThenInclude(x => x!.Student)
             .Include(r => r.Review).ThenInclude(x => x!.TutorService)
             .Include(r => r.Answer).ThenInclude(a => a!.Author)

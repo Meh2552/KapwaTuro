@@ -46,6 +46,17 @@
             <option value="free" selected="@(Model.Price == "free")">Free</option>
             <option value="paid" selected="@(Model.Price == "paid")">Paid</option>
         </select>
+        <select class="form-select" name="minRating" aria-label="Rating">
+            <option value="">Any rating</option>
+            <option value="4" selected="@(Model.MinRating == 4)">4★ and up</option>
+            <option value="3" selected="@(Model.MinRating == 3)">3★ and up</option>
+        </select>
+        <select class="form-select" name="sort" aria-label="Sort by">
+            <option value="">Top rated</option>
+            <option value="sessions" selected="@(Model.Sort == "sessions")">Most sessions</option>
+            <option value="newest" selected="@(Model.Sort == "newest")">Newest</option>
+            <option value="cheapest" selected="@(Model.Sort == "cheapest")">Lowest price</option>
+        </select>
         <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i> Filter</button>
         @if (Model.HasFilters)
         {

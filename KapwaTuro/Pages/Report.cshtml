@@ -7,6 +7,7 @@
     if (Model.ReportedComment != null) kind = "comment";
     if (Model.ReportedAnswer != null) kind = "answer";
     if (Model.ReportedReview != null) kind = "review";
+    if (Model.ReportedService != null) kind = "tutoring service";
 }
 
 <div class="container">
@@ -53,6 +54,15 @@
                         <div class="kt-body small">@(a.Body.Length > 300 ? a.Body.Substring(0, 300) + "…" : a.Body)</div>
                     </div>
                 }
+                else if (Model.ReportedService != null)
+                {
+                    var s = Model.ReportedService;
+                    <div class="kt-report-preview">
+                        <b>@s.Title</b>
+                        <div class="small text-muted mb-1">by @s.Tutor.Name · @Ui.Rate(s.Rate) · @s.Mode</div>
+                        <div class="kt-body small">@(s.Description.Length > 300 ? s.Description.Substring(0, 300) + "…" : s.Description)</div>
+                    </div>
+                }
                 else if (Model.ReportedReview != null)
                 {
                     var r = Model.ReportedReview;
@@ -70,6 +80,7 @@
                     <input type="hidden" asp-for="CommentId" />
                     <input type="hidden" asp-for="AnswerId" />
                     <input type="hidden" asp-for="ReviewId" />
+                    <input type="hidden" asp-for="ServiceId" />
 
                     <div class="mb-3">
                         <label class="form-label">Why are you reporting this?</label>
@@ -107,6 +118,10 @@
                         else if (Model.ReportedAnswer != null)
                         {
                             <a class="btn btn-light-soft" asp-page="/Questions/Details" asp-route-id="@Model.ReportedAnswer.QuestionId" asp-fragment="answer-@Model.ReportedAnswer.Id">Cancel</a>
+                        }
+                        else if (Model.ReportedService != null)
+                        {
+                            <a class="btn btn-light-soft" asp-page="/Tutoring/Details" asp-route-id="@Model.ReportedService.Id">Cancel</a>
                         }
                         else if (Model.ReportedReview != null)
                         {

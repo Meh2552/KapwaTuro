@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("KapwaTuro")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fc78dfbb9c6fa2d699cd1232ce13bb45b7871203")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ed1d9d217b56d0e9f5280aeab6c44e5013f20301")]
 [assembly: System.Reflection.AssemblyProductAttribute("KapwaTuro")]
 [assembly: System.Reflection.AssemblyTitleAttribute("KapwaTuro")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

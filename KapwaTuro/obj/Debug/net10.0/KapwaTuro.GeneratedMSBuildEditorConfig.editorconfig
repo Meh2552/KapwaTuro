@@ -12,173 +12,177 @@ build_property.EntryPointFilePath =
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = KapwaTuro
 build_property.RootNamespace = KapwaTuro
-build_property.ProjectDir = d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\
+build_property.ProjectDir = D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 10.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = d:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro
+build_property.MSBuildProjectDirectory = D:\Nathan\Documents\Projects\School\Projects\KapwaTuro\KapwaTuro
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Account/AccessDenied.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Account/AccessDenied.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjb3VudFxBY2Nlc3NEZW5pZWQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Account/Login.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Account/EditProfile.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjb3VudFxFZGl0UHJvZmlsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Account/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjb3VudFxMb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Account/Logout.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Account/Logout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjb3VudFxMb2dvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Account/Register.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Account/Register.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQWNjb3VudFxSZWdpc3Rlci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Calendar.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Calendar.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2FsZW5kYXIuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Error.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRXJyb3IuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Index.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Messages/Index.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Messages/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWVzc2FnZXNcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Messages/Thread.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Messages/Thread.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWVzc2FnZXNcVGhyZWFkLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Moderation/Reports.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Moderation/Reports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTW9kZXJhdGlvblxSZXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Moderation/Users.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Moderation/Users.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTW9kZXJhdGlvblxVc2Vycy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Notifications.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Notifications.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTm90aWZpY2F0aW9ucy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Oops.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Oops.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcT29wcy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Privacy.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJpdmFjeS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Profile.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Profile.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvZmlsZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Questions/Ask.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Questions/Ask.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUXVlc3Rpb25zXEFzay5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Questions/Details.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Questions/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUXVlc3Rpb25zXERldGFpbHMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Questions/Index.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Questions/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUXVlc3Rpb25zXEluZGV4LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Report.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Report.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUmVwb3J0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_BanButton.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_BanButton.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9CYW5CdXR0b24uY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_BookingFields.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_BookingFields.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9Cb29raW5nRmllbGRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_Comment.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_Comment.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9Db21tZW50LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_CommentSection.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_CommentSection.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9Db21tZW50U2VjdGlvbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_Leaderboard.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_Leaderboard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9MZWFkZXJib2FyZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_QuestionCard.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_QuestionCard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9RdWVzdGlvbkNhcmQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_Reviews.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_Reviews.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9SZXZpZXdzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_ServiceCard.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_ServiceCard.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9TZXJ2aWNlQ2FyZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_SessionActions.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_SessionActions.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9TZXNzaW9uQWN0aW9ucy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_SessionRow.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_SessionRow.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9TZXNzaW9uUm93LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_ValidationScriptsPartial.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/Create.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/Create.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVHV0b3JpbmdcQ3JlYXRlLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/Details.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/Details.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVHV0b3JpbmdcRGV0YWlscy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/EditRequest.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/EditRequest.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVHV0b3JpbmdcRWRpdFJlcXVlc3QuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/History.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/History.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVHV0b3JpbmdcSGlzdG9yeS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/Index.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVHV0b3JpbmdcSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/Mine.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/Mine.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVHV0b3JpbmdcTWluZS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/Session.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Tutoring/Session.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcVHV0b3JpbmdcU2Vzc2lvbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/_ViewImports.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/_ViewStart.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[d:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_Layout.cshtml]
+[D:/Nathan/Documents/Projects/School/Projects/KapwaTuro/KapwaTuro/Pages/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-hxhp9q548x

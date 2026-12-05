@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "d:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\KapwaTuro.csproj": {}
+    "D:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\KapwaTuro.csproj": {}
   },
   "projects": {
-    "d:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\KapwaTuro.csproj": {
+    "D:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\KapwaTuro.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "d:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\KapwaTuro.csproj",
+        "projectUniqueName": "D:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\KapwaTuro.csproj",
         "projectName": "KapwaTuro",
-        "projectPath": "d:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\KapwaTuro.csproj",
+        "projectPath": "D:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\KapwaTuro.csproj",
         "packagesPath": "C:\\Users\\Nathan Pogi\\.nuget\\packages\\",
-        "outputPath": "d:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\obj\\",
+        "outputPath": "D:\\Nathan\\Documents\\Projects\\School\\Projects\\KapwaTuro\\KapwaTuro\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "D:\\Program Files (x86)\\VSStudio\\Shared\\NuGetPackages"

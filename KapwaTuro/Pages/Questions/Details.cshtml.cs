@@ -218,6 +218,33 @@ public class DetailsModel(AppDbContext db) : KtPageModel(db)
         return RedirectToPage(new { id });
     }
 
+    // The asker can delete their own question, but only while it has no answers
+    // (deleting answers would take away other students' points).
+    public async Task<IActionResult> OnPostDeleteMineAsync(int id)
+    {
+        if (CurrentUserId is null) return RedirectToLogin();
+        var question = await Db.Questions.Include(q => q.Answers).FirstOrDefaultAsync(q => q.Id == id);
+        if (question is null) return RedirectToPage("/Questions/Index");
+        if (question.AuthorId != CurrentUserId) return Forbid();
+        if (question.Answers.Count > 0)
+        {
+            Flash("Someone already answered this question, so it can't be deleted anymore.", isError: true);
+            return RedirectToPage(new { id });
+        }
+
+        await using var tx = await Db.Database.BeginTransactionAsync();
+        // reports about it stay open with a saved copy, so you can't hide from a report by deleting
+        await Db.CloseCommentReportsAsync(Db.Comments.Where(c => c.QuestionId == id));
+        await Db.Comments.Where(c => c.QuestionId == id).ExecuteDeleteAsync();
+        await Db.ReplaceNotificationLinksAsync($"/Questions/Details/{id}", "/Questions");
+        Db.Questions.Remove(question);
+        await Db.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        Flash("Your question was deleted.");
+        return RedirectToPage("/Questions/Index");
+    }
+
     public async Task<IActionResult> OnPostDeleteQuestionAsync(int id)
     {
         if (!IsModerator) return Forbid();

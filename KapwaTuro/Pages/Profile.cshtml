@@ -40,6 +40,7 @@
                 <div class="kt-profile-actions">
                     @if (Model.IsMe)
                     {
+                        <a class="btn btn-light-soft" asp-page="/Account/EditProfile"><i class="bi bi-pencil"></i> Edit profile</a>
                         <a class="btn btn-light-soft" asp-page="/Messages/Index"><i class="bi bi-chat-dots"></i> Messages</a>
                         <a class="btn btn-light-soft" asp-page="/Tutoring/Create"><i class="bi bi-easel"></i> Offer tutoring</a>
                         <a class="btn btn-primary" asp-page="/Questions/Ask"><i class="bi bi-plus-lg"></i> Ask</a>

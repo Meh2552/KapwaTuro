@@ -101,6 +101,8 @@ public class Question
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public int Views { get; set; }
 
+    public DateTime? EditedAt { get; set; }   // null = never edited
+
     // the asker doesn't want notifications about new answers
     public bool IsMuted { get; set; }
 
@@ -317,8 +319,8 @@ public enum ReportStatus
     Dismissed   // a moderator decided it was fine
 }
 
-// A report about a question, an answer, a comment, a message or a review.
-// Only one of QuestionId / AnswerId / CommentId / MessageId / ReviewId is set.
+// A report about a question, an answer, a comment, a message, a review or a tutoring service.
+// Only one of QuestionId / AnswerId / CommentId / MessageId / ReviewId / TutorServiceId is set.
 public class Report
 {
     public int Id { get; set; }
@@ -350,7 +352,10 @@ public class Report
     public int? ReviewId { get; set; }
     public Review? Review { get; set; }
 
-    // "Question", "Answer", "Comment", "Message" or "Review". Saved so we still know what it was after it gets deleted.
+    public int? TutorServiceId { get; set; }
+    public TutorService? TutorService { get; set; }
+
+    // "Question", "Answer", "Comment", "Message", "Review" or "Service". Saved so we still know what it was after it gets deleted.
     [MaxLength(10)]
     public string ItemType { get; set; } = "";
 
@@ -367,7 +372,8 @@ public class Report
     // true when the reported question/answer/comment/message is gone
     // (deleted comments stay in the table, so check IsDeleted too)
     [NotMapped]
-    public bool ItemDeleted => Question == null && Answer == null && Message == null && Review == null && (Comment == null || Comment.IsDeleted);
+    public bool ItemDeleted => Question == null && Answer == null && Message == null && Review == null && (Comment == null || Comment.IsDeleted)
+                               && (TutorService == null || TutorService.IsHidden);
 }
 
 // Shown behind the bell in the navbar, ex. "Juan cancelled the session..."

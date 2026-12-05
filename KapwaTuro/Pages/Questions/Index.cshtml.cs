@@ -17,6 +17,7 @@ public class IndexModel : KtPageModel
     [BindProperty(SupportsGet = true)] public string? Subject { get; set; }
     [BindProperty(SupportsGet = true)] public string? Filter { get; set; }
     [BindProperty(SupportsGet = true)] public int PageNumber { get; set; } = 1;
+    [BindProperty(SupportsGet = true)] public string? Sort { get; set; }   // "views" = most viewed, empty = newest
 
     public List<Question> Questions { get; private set; } = new List<Question>();
     public Dictionary<string, int> SubjectCounts { get; private set; } = new Dictionary<string, int>();
@@ -52,8 +53,12 @@ public class IndexModel : KtPageModel
         if (PageNumber > TotalPages)
             PageNumber = TotalPages;
 
+        if (Sort == "views")
+            query = query.OrderByDescending(q => q.Views).ThenByDescending(q => q.CreatedAt);
+        else
+            query = query.OrderByDescending(q => q.CreatedAt);
+
         Questions = await query
-            .OrderByDescending(q => q.CreatedAt)
             .Skip((PageNumber - 1) * QuestionsPerPage)
             .Take(QuestionsPerPage)
             .ToListAsync();

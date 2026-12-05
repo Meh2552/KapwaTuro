@@ -218,6 +218,11 @@ public class DetailsModel : KtPageModel
             return Forbid();
 
         service.IsHidden = true;
+
+        // a moderator removing it takes care of its reports (the owner deleting it doesn't)
+        if (!isOwner)
+            await Db.Reports.Where(r => r.TutorServiceId == id && r.Status == ReportStatus.Open)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, ReportStatus.Resolved));
         await Db.ReplaceNotificationLinksAsync($"/Tutoring/Details/{id}", "/Tutoring/History");
 
         // the upcoming sessions can't happen anymore

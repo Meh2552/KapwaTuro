@@ -363,6 +363,9 @@ a.kt-pill:hover { background: #cdeee9; }
 .kt-star-pick:hover label { color: #cbd5e1; }
 .kt-star-pick label:hover, .kt-star-pick label:hover ~ label { color: var(--kt-accent); }
 .kt-star-pick input:focus-visible + label { outline: 2px solid var(--kt-primary); border-radius: 6px; }
+.kt-sort { display: flex; gap: .85rem; font-size: .85rem; color: var(--kt-muted); }
+.kt-sort a { color: var(--kt-muted); font-weight: 600; }
+.kt-sort a.active { color: var(--kt-primary); text-decoration: underline; text-underline-offset: 4px; }
 .kt-session-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
 .kt-status.Expired { background: var(--kt-line); color: var(--kt-muted); }
 .kt-status.Declined { background: var(--kt-danger-soft); color: var(--kt-danger); }

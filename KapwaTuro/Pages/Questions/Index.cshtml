@@ -18,23 +18,29 @@
         <div class="col-lg-8">
             <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
                 <nav class="kt-tabs" aria-label="Filter questions">
-                    <a class="@Tab(null)" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject">All</a>
-                    <a class="@Tab("unanswered")" asp-route-filter="unanswered" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject">Unanswered</a>
-                    <a class="@Tab("solved")" asp-route-filter="solved" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject">Solved</a>
+                    <a class="@Tab(null)" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-sort="@Model.Sort">All</a>
+                    <a class="@Tab("unanswered")" asp-route-filter="unanswered" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-sort="@Model.Sort">Unanswered</a>
+                    <a class="@Tab("solved")" asp-route-filter="solved" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-sort="@Model.Sort">Solved</a>
                 </nav>
                 <form method="get" class="d-flex gap-2 flex-grow-1" style="max-width: 360px;" role="search">
                     <input type="hidden" name="subject" value="@Model.Subject" />
                     <input type="hidden" name="filter" value="@Model.Filter" />
+                    <input type="hidden" name="sort" value="@Model.Sort" />
                     <input class="form-control" type="search" name="search" value="@Model.Search" placeholder="Search questions…" aria-label="Search questions" />
                     <button class="btn btn-light-soft" type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
                 </form>
             </div>
+            <nav class="kt-sort mb-3" aria-label="Sort questions">
+                <span>Sort:</span>
+                <a class="@(Model.Sort != "views" ? "active" : "")" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter">Newest</a>
+                <a class="@(Model.Sort == "views" ? "active" : "")" asp-route-sort="views" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter">Most viewed</a>
+            </nav>
 
             @if (!string.IsNullOrWhiteSpace(Model.Search))
             {
                 <p class="text-muted small">
                     @Model.MatchCount result@(Model.MatchCount == 1 ? "" : "s") for <b>"@Model.Search"</b>
-                    · <a asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter">Clear search</a>
+                    · <a asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter" asp-route-sort="@Model.Sort">Clear search</a>
                 </p>
             }
 
@@ -59,16 +65,16 @@
                     <nav aria-label="Question pages">
                         <ul class="pagination kt-pagination justify-content-center mt-3">
                             <li class="page-item @(Model.PageNumber == 1 ? "disabled" : "")">
-                                <a class="page-link" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter">Previous</a>
+                                <a class="page-link" asp-route-pageNumber="@(Model.PageNumber - 1)" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter" asp-route-sort="@Model.Sort">Previous</a>
                             </li>
                             @for (int i = 1; i <= Model.TotalPages; i++)
                             {
                                 <li class="page-item @(i == Model.PageNumber ? "active" : "")">
-                                    <a class="page-link" asp-route-pageNumber="@i" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter">@i</a>
+                                    <a class="page-link" asp-route-pageNumber="@i" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter" asp-route-sort="@Model.Sort">@i</a>
                                 </li>
                             }
                             <li class="page-item @(Model.PageNumber == Model.TotalPages ? "disabled" : "")">
-                                <a class="page-link" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter">Next</a>
+                                <a class="page-link" asp-route-pageNumber="@(Model.PageNumber + 1)" asp-route-search="@Model.Search" asp-route-subject="@Model.Subject" asp-route-filter="@Model.Filter" asp-route-sort="@Model.Sort">Next</a>
                             </li>
                         </ul>
                     </nav>
@@ -80,12 +86,12 @@
             <div class="kt-card">
                 <h2 class="kt-card-title"><i class="bi bi-grid"></i> Subjects</h2>
                 <nav class="kt-subject-list">
-                    <a class="@(string.IsNullOrEmpty(Model.Subject) ? "active" : "")" asp-route-filter="@Model.Filter" asp-route-search="@Model.Search">
+                    <a class="@(string.IsNullOrEmpty(Model.Subject) ? "active" : "")" asp-route-filter="@Model.Filter" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">
                         All subjects <span>@Model.TotalCount</span>
                     </a>
                     @foreach (var subject in Catalog.Subjects)
                     {
-                        <a class="@(Model.Subject == subject ? "active" : "")" asp-route-subject="@subject" asp-route-filter="@Model.Filter" asp-route-search="@Model.Search">
+                        <a class="@(Model.Subject == subject ? "active" : "")" asp-route-subject="@subject" asp-route-filter="@Model.Filter" asp-route-search="@Model.Search" asp-route-sort="@Model.Sort">
                             @subject <span>@Model.SubjectCounts.GetValueOrDefault(subject)</span>
                         </a>
                     }

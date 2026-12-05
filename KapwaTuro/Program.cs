@@ -32,6 +32,7 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AuthorizePage("/Tutoring/Session");
     options.Conventions.AuthorizeFolder("/Messages");
     options.Conventions.AuthorizePage("/Calendar");
+    options.Conventions.AuthorizePage("/Account/EditProfile");
     options.Conventions.AuthorizePage("/Notifications");
     options.Conventions.AuthorizePage("/Report");
     options.Conventions.AuthorizeFolder("/Moderation"); // the page itself checks for moderator

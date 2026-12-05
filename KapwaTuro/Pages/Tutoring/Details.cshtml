@@ -87,6 +87,7 @@
                 else if (Model.IsOwner)
                 {
                     <div class="kt-callout info"><i class="bi bi-person-badge"></i> This is your tutoring service. Booking requests show up on this page.</div>
+                    <a class="btn btn-light-soft w-100 mt-2" asp-page="/Tutoring/Create" asp-route-id="@s.Id"><i class="bi bi-pencil"></i> Edit my service</a>
                 }
                 else if (s.Tutor.IsBanned)
                 {
@@ -126,6 +127,10 @@
                 @if (me is not null && !Model.IsOwner && !s.Tutor.IsBanned)
                 {
                     <a class="btn btn-outline-primary w-100 mt-2" asp-page="/Messages/Thread" asp-route-name="@s.Tutor.Username"><i class="bi bi-chat-dots"></i> Message @s.Tutor.Name.Split(' ')[0]</a>
+                }
+                @if (me is not null && !Model.IsOwner)
+                {
+                    <div class="text-center mt-2"><a class="kt-link-danger" asp-page="/Report" asp-route-serviceId="@s.Id"><i class="bi bi-flag"></i> Report this service</a></div>
                 }
                 @if (Model.CanDelete)
                 {
